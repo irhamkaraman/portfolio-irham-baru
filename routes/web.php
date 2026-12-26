@@ -35,9 +35,9 @@ Route::get('/storage-link', function () {
 
 Route::get('/', [Controller::class, 'index'])->name('home');
 Route::get('auth', [LoginController::class, 'auth'])->name('login');
-Route::post('auth/login', [LoginController::class, 'login'])->name('login.submit');
+Route::post('auth/login', [LoginController::class, 'login'])->name('login.submit')->middleware('throttle:5,1');
 Route::get('logout', [LoginController::class, 'logout'])->name('logout');
-Route::post('/store', [ContactController::class, 'store'])->name('contact.store');
+Route::post('/store', [ContactController::class, 'store'])->name('contact.store')->middleware('throttle:10,1');
 
 Route::group(['middleware' => 'auth'], function () {
 

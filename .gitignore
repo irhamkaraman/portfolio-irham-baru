@@ -17,3 +17,7 @@ yarn-error.log
 /.fleet
 /.idea
 /.vscode
+
+# Database backup (jangan commit)
+*.sql
+portfolio_db_backup.sql
