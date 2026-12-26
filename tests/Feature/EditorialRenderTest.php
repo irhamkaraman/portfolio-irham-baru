@@ -46,7 +46,6 @@ class EditorialRenderTest extends TestCase
                 $m(['id'=>1,'title'=>'Web Development','description'=>'Laravel apps','icon'=>'icon.svg']),
                 $m(['id'=>2,'title'=>'UI/UX','description'=>'Design','icon'=>'icon2.svg']),
             ]),
-            'teams' => collect([$m(['id'=>1,'name'=>'Tim A','description'=>'Dev','avatar'=>'t.jpg'])]),
             'technologies' => collect([$m(['id'=>1,'url'=>'https://laravel.com','image'=>'t.svg'])]),
             'educations' => collect([$m(['id'=>1,'school'=>'Univ','description'=>'S1','start_date'=>'2018','end_date'=>'2022'])]),
             'experiences' => collect([$m(['id'=>1,'title'=>'Dev','description'=>'Kerja','start_date'=>'2022','end_date'=>'now'])]),

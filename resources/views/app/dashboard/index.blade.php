@@ -50,10 +50,6 @@
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-ice/10 text-ice"><i data-lucide="plus" class="w-4 h-4"></i></span>
                 <span class="text-sm font-medium text-ink">Tambah Blog</span>
             </a>
-            <a href="{{ route('team.add') }}" class="flex items-center gap-3 p-3 rounded-xl border border-line hover:border-ice/30 hover:bg-frost transition-colors">
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-ice/10 text-ice"><i data-lucide="user-plus" class="w-4 h-4"></i></span>
-                <span class="text-sm font-medium text-ink">Tambah Anggota Tim</span>
-            </a>
         </div>
     </div>
 @endsection

@@ -91,13 +91,6 @@ Route::group(['middleware' => ['auth', 'noindex.admin'], 'prefix' => $adminPath]
         Route::get('/services/edit/{id}', [AboutController::class, 'serviceEdit'])->name('services.edit');
         Route::put('/services/update/{id}', [AboutController::class, 'serviceUpdate'])->name('services.update');
 
-        Route::get('/team', [AboutController::class, 'team'])->name('team');
-        Route::put('/team/update/{id}', [AboutController::class, 'teamUpdate'])->name('team.update');
-        Route::get('/team/add', [AboutController::class, 'teamAdd'])->name('team.add');
-        Route::post('/team/store', [AboutController::class, 'teamStore'])->name('team.store');
-        Route::post('/team/delete/{id}', [AboutController::class, 'teamDelete'])->name('team.delete');
-        Route::get('/team/edit/{id}', [AboutController::class, 'teamEdit'])->name('team.edit');
-
         Route::get('/tech-images', [AboutController::class, 'techImages'])->name('tech-images');
         Route::get('/tech-images/add', [AboutController::class, 'techImagesAdd'])->name('tech-images.add');
         Route::post('/tech-images/store', [AboutController::class, 'techImagesStore'])->name('tech-images.store');

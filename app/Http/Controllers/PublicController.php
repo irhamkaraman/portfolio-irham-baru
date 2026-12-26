@@ -9,7 +9,6 @@ use App\Models\Experiences;
 use App\Models\Portfolio;
 use App\Models\Service;
 use App\Models\Skill;
-use App\Models\Team;
 use App\Models\Technology;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -24,7 +23,6 @@ class PublicController extends Controller
         return [
             'user' => User::find(1),
             'services' => Service::latest()->get(),
-            'teams' => Team::latest()->get(),
             'technologies' => Technology::latest()->get(),
             'educations' => Education::latest('start_date')->get(),
             'experiences' => Experiences::latest('start_date')->get(),
@@ -47,7 +45,7 @@ class PublicController extends Controller
 
     /**
      * GET /about — Tentang lengkap, timeline education & experiences,
-     * skills, dan teams.
+     * dan skills.
      */
     public function about()
     {

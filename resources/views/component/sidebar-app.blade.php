@@ -40,11 +40,6 @@
                         <div data-i18n="Keahlian">Keahlian</div>
                     </a>
                 </li>
-                <li class="menu-item {{ Request::is('about/team*') ? 'active' : '' }}">
-                    <a href="{{ route('team') }}" class="menu-link">
-                        <div data-i18n="Tim Penjarah Kos">Tim Penjarah Kos</div>
-                    </a>
-                </li>
                 <li class="menu-item {{ Request::is('about/tech-images*') ? 'active' : '' }}">
                     <a href="{{ route('tech-images') }}" class="menu-link">
                         <div data-i18n="Gambar Teknologi">Gambar Teknologi</div>

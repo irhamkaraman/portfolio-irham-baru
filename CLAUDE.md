@@ -9,7 +9,7 @@ Dibangun oleh Lazuardi Irham Karaman; di-host di `irhamkaraman.my.id`.
 - **Frontend:** Blade, custom CSS (`public/assets/css/style.css`), Bootstrap (admin, `dist`), IonIcons + FontAwesome, Google Fonts (Public Sans)
 - **Build:** Vite 5 + laravel-vite-plugin (skeleton)
 - **Package mgr:** Composer 2.8 + npm 10
-- **Model:** 10 (User, Portfolio, Category, Blog, Contact, Education, Experiences, Skill, Service, Team, Technology)
+- **Model:** 9 (User, Portfolio, Category, Blog, Contact, Education, Experiences, Skill, Service, Technology)
 
 ## Perintah
 ```bash

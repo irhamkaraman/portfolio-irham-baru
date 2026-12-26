@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\Service;
-use App\Models\Team;
 use App\Models\Technology;
 use App\Models\User;
 use Illuminate\Http\Request;
@@ -130,93 +129,6 @@ class AboutController extends Controller
             return redirect()->back()->with('error', $e->getMessage());
         }
     }
-
-    // Team
-    public function team()
-    {
-        $user = User::find(1);
-        $teams = Team::latest()->get()->map(function ($team) {
-            $description = explode(' ', $team->description);
-            $team->description = implode(' ', array_slice($description, 0, 5));
-            return $team;
-        });
-        return view('app.about.team', compact('teams', 'user'));
-    }
-
-    public function teamAdd()
-    {
-        $user = User::find(1);
-        return view('app.about.teamAdd', compact('user'));
-    }
-
-    public function teamStore(Request $request)
-    {
-        try {
-            $request->validate([
-                'avatar' => 'required|image|mimes:jpeg,png|max:1048|dimensions:ratio=1/1',
-                'name' => 'required',
-                'description' => 'required',
-            ]);
-
-            $team = new Team();
-            $team->name = $request->name;
-            $team->description = $request->description;
-            if ($request->hasFile('avatar')) {
-                $avatarName = Carbon::now()->format('Ymd_His') . '_' . $request->file('avatar')->getClientOriginalName();
-                $request->file('avatar')->storeAs('public/teams', $avatarName);
-                $team->avatar = $avatarName;
-            }
-            $team->save();
-            return redirect()->route('team')->with('success', 'Data tim berhasil ditambahkan');
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
-        }
-    }
-
-    public function teamDelete($id)
-    {
-        $team = Team::find($id);
-        if ($team->avatar) {
-            Storage::delete('public/teams/' . $team->avatar);
-        }
-        $team->delete();
-        return redirect()->back()->with('success', 'Data tim berhasil dihapus');
-    }
-
-    public function teamEdit($id)
-    {
-        $user = User::find(1);
-        $team = Team::find($id);
-        return view('app.about.teamEdit', compact('team', 'user'));
-    }
-
-    public function teamUpdate(Request $request, $id)
-    {
-        try {
-            $request->validate([
-                'avatar' => 'image|mimes:jpeg,png|max:1048',
-                'name' => 'required',
-                'description' => 'required',
-            ]);
-
-            $team = Team::find($id);
-            $team->name = $request->name;
-            $team->description = $request->description;
-            if ($request->hasFile('avatar')) {
-                if ($team->avatar) {
-                    Storage::delete('public/teams/' . $team->avatar);
-                }
-                $avatarName = Carbon::now()->format('Ymd_His') . '_' . $request->file('avatar')->getClientOriginalName();
-                $request->file('avatar')->storeAs('public/teams', $avatarName);
-                $team->avatar = $avatarName;
-            }
-            $team->save();
-            return redirect()->route('team')->with('success', 'Data tim berhasil diperbarui');
-        } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
-        }
-    }
-
 
     // Tech Images
     public function techImages()

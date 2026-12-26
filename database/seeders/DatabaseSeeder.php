@@ -6,7 +6,6 @@ namespace Database\Seeders;
 
 use App\Models\Service;
 use App\Models\Skill;
-use App\Models\Team;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -51,32 +50,6 @@ class DatabaseSeeder extends Seeder
             'title' => 'Public Speaking',
             'icon' => 'icon-speaker.svg',
             'description' => 'Memiliki pengalaman dalam melakukan public speaking.',
-        ]);
-
-        Team::factory()->create([
-            'name' => 'Lazuardi Irham Karaman',
-            'avatar' => 'avatar-1.png',
-            'description' => 'Saya seorang creator yang sangat aktif di dunia IT. Saya mempunyai pengalaman yang bagus dalam membuat sebuah aplikasi web.',
-        ]);
-        Team::factory()->create([
-            'name' => 'Ali Jafar',
-            'avatar' => 'avatar-1.png',
-            'description' => 'Seorang Fullstack developer yang sangat aktif didunia IT. bukan hanya di web tetapi mobile aplikasi yang sangat efektif.',
-        ]);
-        Team::factory()->create([
-            'name' => 'Hanif Luthfi',
-            'avatar' => 'avatar-1.png',
-            'description' => 'Seorang front end developer yang sangat aktif di dunia IT. mempunyai pengalaman yang bagus dalam membuat sebuah aplikasi web.',
-        ]);
-        Team::factory()->create([
-            'name' => 'Abdul Rosyid',
-            'avatar' => 'avatar-1.png',
-            'description' => 'Seorang Mobile developer yang sangat aktif di dunia IT. mempunyai pengalaman yang bagus dalam membuat sebuah aplikasi mobile.',
-        ]);
-        Team::factory()->create([
-            'name' => 'Rajwaf Rafi',
-            'avatar' => 'avatar-1.png',
-            'description' => 'Seorang Kesehatan yang sangat aktif di Kesehatan, mempunyai pengalaman yang bagus dalam kesehatan kami.',
         ]);
 
         Skill::factory()->create([

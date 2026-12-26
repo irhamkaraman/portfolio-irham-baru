@@ -45,8 +45,8 @@
                 <a href="{{ route('blog') }}" class="admin-nav {{ request()->routeIs('blog*') ? 'admin-nav--active' : '' }}">
                     <i data-lucide="newspaper" class="w-4 h-4"></i> Blog
                 </a>
-                <a href="{{ route('about') }}" class="admin-nav {{ request()->routeIs('about*', 'services*', 'team*', 'tech-images*') ? 'admin-nav--active' : '' }}">
-                    <i data-lucide="user-round" class="w-4 h-4"></i> Profil &amp; Tim
+                <a href="{{ route('about') }}" class="admin-nav {{ request()->routeIs('about*', 'services*', 'tech-images*') ? 'admin-nav--active' : '' }}">
+                    <i data-lucide="user-round" class="w-4 h-4"></i> Profil &amp; Tentang
                 </a>
                 <a href="{{ route('education') }}" class="admin-nav {{ request()->routeIs('education*', 'experience*', 'skills*') ? 'admin-nav--active' : '' }}">
                     <i data-lucide="graduation-cap" class="w-4 h-4"></i> Resume

@@ -3,7 +3,7 @@
 @php
     $cleanName = \App\Support\NameCleaner::clean($user->name);
     $title = 'Tentang — ' . $cleanName;
-    $description = 'Profil lengkap ' . $cleanName . ': riwayat pendidikan, pengalaman kerja, keahlian, dan tim.';
+    $description = 'Profil lengkap ' . $cleanName . ': riwayat pendidikan, pengalaman kerja, dan keahlian.';
 @endphp
 
 @section('content')
@@ -111,26 +111,4 @@
     </div>
 </section>
 
-{{-- Teams --}}
-<section class="border-t border-line py-20 md:py-24" aria-labelledby="teams-heading">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <h2 id="teams-heading" class="font-display text-[clamp(30px,4vw,48px)] text-foreground mb-12">Team</h2>
-        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
-            @forelse ($teams as $team)
-                <div class="reveal-editorial text-center">
-                    <div class="aspect-square overflow-hidden rounded-2xl border border-line bg-card mb-4">
-                        <img src="{{ asset('storage/teams/' . $team->avatar) }}"
-                             alt="{{ $team->name }}"
-                             width="400" height="400" loading="lazy"
-                             class="w-full h-full object-cover">
-                    </div>
-                    <h3 class="font-display text-base text-foreground">{{ $team->name }}</h3>
-                    <p class="text-muted-foreground text-sm mt-1">{{ $team->description }}</p>
-                </div>
-            @empty
-                <p class="text-muted-foreground">Belum ada anggota tim.</p>
-            @endforelse
-        </div>
-    </div>
-</section>
 @endsection
