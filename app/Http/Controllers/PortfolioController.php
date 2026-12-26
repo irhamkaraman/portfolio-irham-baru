@@ -31,11 +31,10 @@ class PortfolioController extends Controller
         try {
 
             $request->validate([
-                'title' => 'required',
-                'image' => 'required|mimes:png,jpg,jpeg',
-                'image' => 'required|mimes:png,jpg,jpeg|dimensions:ratio=4/3',
-                'category' => 'required',
-                'url' => 'required|url',
+                'title' => 'required|string|max:255',
+                'image' => 'required|image|mimes:png,jpg,jpeg|max:2048|dimensions:ratio=4/3',
+                'category' => 'required|exists:categories,id',
+                'url' => 'required|url|max:255',
             ]);
 
             $portfolio = new Portfolio();
@@ -69,11 +68,10 @@ class PortfolioController extends Controller
     {
         try {
             $request->validate([
-                'title' => 'required',
-                'image' => 'mimes:png,jpg,jpeg',
-                'image' => 'mimes:png,jpg,jpeg|dimensions:ratio=4/3',
-                'category' => 'required',
-                'url' => 'required|url',
+                'title' => 'required|string|max:255',
+                'image' => 'nullable|image|mimes:png,jpg,jpeg|max:2048|dimensions:ratio=4/3',
+                'category' => 'required|exists:categories,id',
+                'url' => 'required|url|max:255',
             ]);
 
             $portfolio = Portfolio::find($id);
