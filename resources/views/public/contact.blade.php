@@ -1,8 +1,9 @@
 @extends('layouts.public')
 
 @php
-    $title = 'Kontak — ' . $user->name;
-    $description = 'Hubungi ' . $user->name . ': kirim pesan langsung melalui formulir kontak.';
+    $cleanName = \App\Support\NameCleaner::clean($user->name);
+    $title = 'Kontak — ' . $cleanName;
+    $description = 'Hubungi ' . $cleanName . ': kirim pesan langsung melalui formulir kontak.';
 @endphp
 
 @section('content')

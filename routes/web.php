@@ -63,9 +63,9 @@ Route::get('/sitemap.xml', function () {
         ->header('Content-Type', 'application/xml');
 })->name('sitemap');
 
-Route::get('auth', [LoginController::class, 'auth'])->name('login');
-Route::post('auth/login', [LoginController::class, 'login'])->name('login.submit')->middleware('throttle:5,1');
-Route::get('logout', [LoginController::class, 'logout'])->name('logout');
+Route::get('auth', [LoginController::class, 'auth'])->name('login')->middleware('noindex.admin');
+Route::post('auth/login', [LoginController::class, 'login'])->name('login.submit')->middleware(['throttle:5,1', 'noindex.admin']);
+Route::get('logout', [LoginController::class, 'logout'])->name('logout')->middleware('noindex.admin');
 Route::post('/store', [ContactController::class, 'store'])->name('contact.store')->middleware('throttle:10,1');
 
 // Admin dashboard — prefix configurable via env ADMIN_PATH (default /admin).
@@ -73,7 +73,12 @@ Route::post('/store', [ContactController::class, 'store'])->name('contact.store'
 // dengan halaman publik multi-page (/, /about, /projects, /blog, /contact).
 $adminPath = rtrim(env('ADMIN_PATH', '/admin'), '/');
 
-Route::group(['middleware' => 'auth', 'prefix' => $adminPath], function () {
+Route::group(['middleware' => ['auth', 'noindex.admin'], 'prefix' => $adminPath], function () {
+
+    // Route index /admin — jika login redirect ke dashboard, jika belum ke /auth.
+    Route::get('/', function () {
+        return redirect()->route('dashboard');
+    });
 
     Route::prefix('dashboard')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');

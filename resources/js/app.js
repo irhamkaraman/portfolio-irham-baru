@@ -83,6 +83,104 @@ window.toggleSnow = function () {
 };
 
 /* ============================================================
+   IMAGE CROPPER — Cropper.js by ratio (admin uploads)
+   ============================================================ */
+document.addEventListener('alpine:init', () => {
+    Alpine.data('imageCropper', (config) => ({
+        ratio: config.ratio || '4/3',
+        name: config.name || 'image',
+        current: config.current || '',
+        previewUrl: '',
+        cropSrc: '',
+        modalOpen: false,
+        serverError: '',
+        cropper: null,
+
+        init() {
+            if (this.current) this.previewUrl = this.current;
+        },
+
+        onFileChange(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                this.serverError = 'File harus berupa gambar.';
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                this.previewUrl = e.target.result;
+                this.cropSrc = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        },
+
+        ratioNum() {
+            const parts = String(this.ratio).split('/').map((p) => parseFloat(p));
+            if (parts.length === 2 && parts[0] > 0 && parts[1] > 0) {
+                return parts[0] / parts[1];
+            }
+            return 4 / 3;
+        },
+
+        openModal() {
+            this.modalOpen = true;
+            this.$nextTick(() => {
+                if (this.cropper) this.cropper.destroy();
+                if (this.$refs.cropImage && this.cropSrc) {
+                    this.cropper = new Cropper(this.$refs.cropImage, {
+                        aspectRatio: this.ratioNum(),
+                        viewMode: 1,
+                        autoCropArea: 1.0,
+                        responsive: true,
+                        checkOrientation: false,
+                    });
+                }
+            });
+        },
+
+        closeModal() {
+            this.modalOpen = false;
+            if (this.cropper) { this.cropper.destroy(); this.cropper = null; }
+        },
+
+        rotate(deg) {
+            if (this.cropper) this.cropper.rotate(deg);
+        },
+
+        applyCrop() {
+            if (!this.cropper) return;
+            const canvas = this.cropper.getCroppedCanvas({
+                maxWidth: 1600,
+                maxHeight: 1600,
+                fillColor: '#fff',
+                imageSmoothingEnabled: true,
+                imageSmoothingQuality: 'high',
+            });
+            if (!canvas) return;
+            canvas.toBlob((blob) => {
+                if (!blob) return;
+                // Kirim blob ke input file (agar nama file tetap di-submit)
+                const file = new File([blob], `${this.name}-cropped-${Date.now()}.png`, { type: 'image/png' });
+                const dt = new DataTransfer();
+                dt.items.add(file);
+                this.$refs.fileInput.files = dt.files;
+                this.previewUrl = canvas.toDataURL('image/png');
+                this.closeModal();
+            }, 'image/png');
+        },
+
+        reset() {
+            this.previewUrl = '';
+            this.cropSrc = '';
+            this.serverError = '';
+            if (this.$refs.fileInput) this.$refs.fileInput.value = '';
+            if (this.cropper) { this.cropper.destroy(); this.cropper = null; }
+        },
+    }));
+});
+
+/* ============================================================
    LUCIDE — mount after DOM ready (called per-page after render)
    ============================================================ */
 function mountIcons() {

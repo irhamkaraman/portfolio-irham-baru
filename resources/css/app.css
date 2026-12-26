@@ -192,10 +192,71 @@
         border-color: var(--accent);
         box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 20%, transparent);
     }
+    .field-input--error {
+        border-color: #DC2626;
+    }
+    .field-input--error:focus {
+        border-color: #DC2626;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+    }
+    .field-range {
+        appearance: none;
+        height: 0.375rem;
+        border-radius: 9999px;
+        background: var(--frost);
+        border: 1px solid var(--line);
+        cursor: pointer;
+    }
+    .field-range::-webkit-slider-thumb {
+        appearance: none;
+        width: 1rem;
+        height: 1rem;
+        border-radius: 9999px;
+        background: var(--accent);
+        border: 2px solid var(--card);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+    }
+    .field-range::-moz-range-thumb {
+        width: 1rem;
+        height: 1rem;
+        border-radius: 9999px;
+        background: var(--accent);
+        border: 2px solid var(--card);
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.2);
+    }
     .field-error {
         color: #DC2626;
         font-size: 0.75rem;
         margin-top: 0.25rem;
+    }
+
+    /* Admin nav item */
+    .admin-nav {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        color: var(--ink-soft);
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .admin-nav:hover {
+        background: var(--frost);
+        color: var(--ink);
+    }
+    .admin-nav--active {
+        background: var(--accent-tint);
+        color: var(--accent-dark);
+        font-weight: 600;
+    }
+    .admin-nav--danger {
+        color: #DC2626;
+    }
+    .admin-nav--danger:hover {
+        background: #FEF2F2;
+        color: #B91C1C;
     }
 
     /* Scroll reveal — subtle, honors reduced motion */
@@ -209,6 +270,30 @@
         transform: translateY(0);
     }
 }
+
+/* ============================================================
+   DARK MODE — map Tailwind color utilities to CSS variables
+   so every text-ink / bg-card / border-line adapts to
+   [data-theme="dark"] automatically (Polar Night).
+   Defined after @tailwind utilities → wins the cascade.
+   ============================================================ */
+.text-ink { color: var(--ink); }
+.text-ink-soft { color: var(--ink-soft); }
+.text-ice { color: var(--accent); }
+.text-ice-dark { color: var(--accent-dark); }
+.bg-card { background-color: var(--card); }
+.bg-frost { background-color: var(--frost); }
+.bg-canvas { background-color: var(--canvas); }
+.bg-ice { background-color: var(--accent); }
+.bg-ice-tint { background-color: var(--accent-tint); }
+.border-line { border-color: var(--line); }
+.border-line-strong { border-color: var(--line-strong); }
+.border-ice { border-color: var(--accent); }
+
+/* Opacity variants used in views — map to CSS variables for dark mode */
+.bg-card\/80 { background-color: color-mix(in srgb, var(--card) 80%, transparent); }
+.bg-ice\/10 { background-color: color-mix(in srgb, var(--accent) 10%, transparent); }
+.border-ice\/30 { border-color: color-mix(in srgb, var(--accent) 30%, var(--line)); }
 
 /* ============================================================
    MOTION — honor prefers-reduced-motion (mandatory)

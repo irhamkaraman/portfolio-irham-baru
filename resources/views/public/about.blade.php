@@ -1,8 +1,9 @@
 @extends('layouts.public')
 
 @php
-    $title = 'Tentang — ' . $user->name;
-    $description = 'Profil lengkap ' . $user->name . ': riwayat pendidikan, pengalaman kerja, keahlian, dan tim.';
+    $cleanName = \App\Support\NameCleaner::clean($user->name);
+    $title = 'Tentang — ' . $cleanName;
+    $description = 'Profil lengkap ' . $cleanName . ': riwayat pendidikan, pengalaman kerja, keahlian, dan tim.';
 @endphp
 
 @section('content')
@@ -15,10 +16,10 @@
 <section class="bento-grid mb-10" aria-labelledby="about-heading">
     <div class="bento-card bento-card--accent p-6 md:col-span-4 reveal">
         <img src="{{ asset('storage/avatar/' . $user->avatar) }}"
-             alt="Foto profil {{ $user->name }}"
+             alt="Foto profil {{ $cleanName }}"
              width="160" height="160"
              class="w-40 h-40 rounded-2xl object-cover border border-line-strong">
-        <h1 id="about-heading" class="text-2xl font-bold text-ink mt-4">{{ $user->name }}</h1>
+        <h1 id="about-heading" class="text-2xl font-bold text-ink mt-4">{{ $cleanName }}</h1>
         <p class="text-sm text-ink-soft mt-1">Web Developer · {{ $user->address }}</p>
         <div class="mt-4 flex flex-wrap gap-2">
             @if ($user->github)

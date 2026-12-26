@@ -1,84 +1,51 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', 'Keahlian Saya')
 
 @section('content')
-
-
-<div class="layout-wrapper layout-content-navbar">
-    <div class="layout-container">
-
-        @include('component.sidebar-app')
-
-        <div class="layout-page">
-
-            @include('component.navbar-app')
-
-
-            <!-- Content wrapper -->
-            <div class="content-wrapper">
-                <!-- Content -->
-
-                <div class="container-xxl flex-grow-1 container-p-y">
-                    <h4 class="py-3 mb-4"><span class="text-primary fw-bold">Keahlian</span> saya</h4>
-
-                    <!-- Basic Bootstrap Table -->
-                    <div class="card">
-                        <div class="table-responsive text-nowrap">
-                            <div class="card-header">
-                                @session('success')
-                                <div class="alert alert-success alert-dismissible" role="alert">
-                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                    <div class="alert-message">{{ session('success') }}</div>
-                                </div>
-                                @endsession
-                                @session('error')
-                                <div class="alert alert-danger alert-dismissible" role="alert">
-                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                    <div class="alert-message">{{ session('error') }}</div>
-                                </div>
-                                @endsession
-                                <h5 class="mb-0">List Keahlian</h5>
-                            </div>
-
-                            <table class="table">
-
-                                <thead>
-                                    <tr>
-                                        <th>Icon</th>
-                                        <th>Deskripsi</th>
-                                        <th>Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="table-border-bottom-0">
-                                    @foreach ($services as $service)
-                                    <tr>
-                                        <td>
-                                            <img src="{{ asset('storage/services/' . $service->icon) }}" alt="{{ $service->title }}" width="30">
-                                            <span class="fw-medium"> {{ $service->title }}</span>
-                                        </td>
-                                        <td>{{ $service->description }}</td>
-                                        <td>
-                                            <a href="{{ route('services.edit', $service->id) }}" class="btn btn-sm btn-outline-success">Edit</a>
-                                        </td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                </div>
-                <!-- / Content -->
-
-                <div class="content-backdrop fade"></div>
-            </div>
-            <!-- / Content -->
-
-            @include('component.footer-app')
-
-            <div class="content-backdrop fade"></div>
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <p class="section-label">Profil</p>
+            <h2 class="text-2xl font-bold text-ink">Keahlian Saya</h2>
         </div>
     </div>
 
-</div>
-
+    <div class="bento-card overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="text-left text-xs uppercase tracking-wider text-ink-soft border-b border-line">
+                        <th class="px-5 py-3 font-medium">Ikon</th>
+                        <th class="px-5 py-3 font-medium">Deskripsi</th>
+                        <th class="px-5 py-3 font-medium text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @forelse ($services as $service)
+                        <tr class="hover:bg-frost/60 transition-colors">
+                            <td class="px-5 py-4">
+                                <div class="flex items-center gap-3">
+                                    <img src="{{ asset('storage/services/' . $service->icon) }}" alt="{{ $service->title }}" class="w-9 h-9 object-contain rounded-lg border border-line" loading="lazy">
+                                    <span class="font-medium text-ink">{{ $service->title }}</span>
+                                </div>
+                            </td>
+                            <td class="px-5 py-4 text-ink-soft max-w-md">{{ $service->description }}</td>
+                            <td class="px-5 py-4">
+                                <div class="flex items-center justify-end">
+                                    <x-admin.button href="{{ route('services.edit', $service->id) }}" variant="ghost" icon="pencil" size="sm">Edit</x-admin.button>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="3" class="px-5 py-12 text-center text-ink-soft">
+                                <i data-lucide="sparkles" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                                <p>Belum ada keahlian.</p>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
 @endsection

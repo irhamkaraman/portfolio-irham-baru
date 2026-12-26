@@ -1,8 +1,9 @@
 @extends('layouts.public')
 
 @php
-    $title = 'Proyek — ' . $user->name;
-    $description = 'Katalog proyek ' . $user->name . ': kumpulan karya web development dengan filter kategori.';
+    $cleanName = \App\Support\NameCleaner::clean($user->name);
+    $title = 'Proyek — ' . $cleanName;
+    $description = 'Katalog proyek ' . $cleanName . ': kumpulan karya web development dengan filter kategori.';
 @endphp
 
 @section('content')

@@ -1,109 +1,53 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', 'Teknologi')
 
 @section('content')
-
-
-<div class="layout-wrapper layout-content-navbar">
-    <div class="layout-container">
-
-        @include('component.sidebar-app')
-
-        <div class="layout-page">
-
-            @include('component.navbar-app')
-
-
-            <!-- Content wrapper -->
-            <div class="content-wrapper">
-                <!-- Content -->
-
-                <div class="container-xxl flex-grow-1 container-p-y">
-                    <h4 class="py-3 mb-4"><span class="text-primary fw-bold">Teknologi</span> yang digunakan</h4>
-
-                    <!-- Basic Bootstrap Table -->
-                    <div class="card">
-                        <div class="table-responsive text-nowrap">
-                            <div class="card-header">
-                                <a href="{{ route('tech-images.add') }}" class="btn btn-sm btn-primary mb-3"><i class="bx bx-plus me-1"></i> Tambah</a>
-                                @session('success')
-                                <div class="alert alert-success alert-dismissible" role="alert">
-                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                    <div class="alert-message">{{ session('success') }}</div>
-                                </div>
-                                @endsession
-                                @session('error')
-                                <div class="alert alert-danger alert-dismissible" role="alert">
-                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                    <div class="alert-message">{{ session('error') }}</div>
-                                </div>
-                                @endsession
-                                <h5 class="mb-0">List Gambar</h5>
-                            </div>
-
-                            <table class="table">
-
-                                <thead>
-                                    <tr>
-                                        <th>Gambar</th>
-                                        <th>Url</th>
-                                        <th>Aksi</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="table-border-bottom-0">
-                                    @foreach ($technologies as $technology)
-                                    <tr>
-                                        <td>
-                                            <img src="{{ asset('storage/technologies/' . $technology->image) }}" alt="{{ $technology->image }}" width="100">
-                                        </td>
-                                        <td><a href="{{ $technology->url }}" target="_blank">Kunjungi</a></td>
-                                        <td>
-                                            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal{{ $technology->id }}">
-                                                Hapus
-                                            </button>
-                                            <!-- Modal -->
-                                            <div class="modal fade" id="deleteModal{{ $technology->id }}" tabindex="-1" role="dialog" aria-labelledby="deleteModalLabel{{ $technology->id }}" aria-hidden="true">
-                                                <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-sm" role="document">
-                                                    <div class="modal-content">
-                                                        <div class="modal-header">
-                                                            <h5 class="modal-title" id="deleteModalLabel{{ $technology->id }}">Konfirmasi</h5>
-                                                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close">
-                                                            </button>
-                                                        </div>
-                                                        <div class="modal-body d-flex flex-column">
-                                                            <p class="mb-0">Apakah anda yakin ingin menghapus data ini?</p>
-                                                        </div>
-                                                        <div class="modal-footer d-flex justify-content-center">
-                                                            <button type="button" class="btn btn-sm btn-primary me-2" data-bs-dismiss="modal">Tidak</button>
-                                                            <form action="{{ route('tech-images.delete', $technology->id) }}" method="POST" style="display: inline;">
-                                                                @csrf
-                                                                <button type="submit" class="btn btn-sm btn-danger">Hapus</button>
-                                                            </form>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                            <!-- /Modal -->
-                                        </td>
-                                    </tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                </div>
-                <!-- / Content -->
-
-                <div class="content-backdrop fade"></div>
-            </div>
-            <!-- / Content -->
-
-            @include('component.footer-app')
-
-            <div class="content-backdrop fade"></div>
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <p class="section-label">Profil</p>
+            <h2 class="text-2xl font-bold text-ink">Teknologi yang Digunakan</h2>
         </div>
+        <x-admin.button href="{{ route('tech-images.add') }}" icon="plus" size="sm">Tambah</x-admin.button>
     </div>
 
-</div>
-
+    <div class="bento-card overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <thead>
+                    <tr class="text-left text-xs uppercase tracking-wider text-ink-soft border-b border-line">
+                        <th class="px-5 py-3 font-medium">Gambar</th>
+                        <th class="px-5 py-3 font-medium">URL</th>
+                        <th class="px-5 py-3 font-medium text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-line">
+                    @forelse ($technologies as $technology)
+                        <tr class="hover:bg-frost/60 transition-colors">
+                            <td class="px-5 py-4">
+                                <img src="{{ asset('storage/technologies/' . $technology->image) }}" alt="{{ $technology->image }}" class="w-14 h-14 object-contain rounded-lg border border-line" loading="lazy">
+                            </td>
+                            <td class="px-5 py-4">
+                                <a href="{{ $technology->url }}" target="_blank" rel="noopener noreferrer" class="text-ice hover:underline inline-flex items-center gap-1">
+                                    Kunjungi <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                                </a>
+                            </td>
+                            <td class="px-5 py-4">
+                                <div class="flex items-center justify-end">
+                                    <x-admin.delete-modal id="tech-{{ $technology->id }}" :action="route('tech-images.delete', $technology->id)" message="Hapus gambar teknologi ini?" />
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="3" class="px-5 py-12 text-center text-ink-soft">
+                                <i data-lucide="cpu" class="w-8 h-8 mx-auto mb-2 opacity-50"></i>
+                                <p>Belum ada teknologi.</p>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
 @endsection

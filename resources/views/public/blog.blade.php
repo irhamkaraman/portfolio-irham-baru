@@ -1,8 +1,9 @@
 @extends('layouts.public')
 
 @php
-    $title = 'Blog — ' . $user->name;
-    $description = 'Artikel dan tulisan ' . $user->name . ' seputar web development, Laravel, dan teknologi.';
+    $cleanName = \App\Support\NameCleaner::clean($user->name);
+    $title = 'Blog — ' . $cleanName;
+    $description = 'Artikel dan tulisan ' . $cleanName . ' seputar web development, Laravel, dan teknologi.';
 @endphp
 
 @section('content')

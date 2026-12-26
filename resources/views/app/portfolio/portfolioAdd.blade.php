@@ -1,101 +1,48 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', 'Tambah Portfolio')
 
 @section('content')
-
-
-<div class="layout-wrapper layout-content-navbar">
-    <div class="layout-container">
-
-        @include('component.sidebar-app')
-
-        <div class="layout-page">
-
-            @include('component.navbar-app')
-
-
-            <!-- Content wrapper -->
-            <div class="container-xxl flex-grow-1 container-p-y">
-                <h4 class="py-3 mb-4"><span class="text-primary fw-bold">Portfolio</span> dan Project</h4>
-
-                <!-- Basic Layout -->
-                <div class="row">
-                    <div class="col-lg-6">
-                        <div class="card mb-4">
-                            <div class="card-header d-flex justify-content-between align-items-center">
-                                <h5 class="mb-0">Buat Portfolio Baru</h5>
-                                <small class="text-muted float-end">Isi dengan benar</small>
-                            </div>
-                            <div class="card-body">
-
-                                @session('error')
-                                <div class="alert alert-danger alert-dismissible" role="alert">
-                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                    <div class="alert-message">{{ session('error') }}</div>
-                                </div>
-                                @endsession
-
-                                <form action="{{ route('portfolio.store') }}" method="POST" enctype="multipart/form-data">
-                                    @csrf
-
-                                    <div class="mb-3">
-                                        <label class="form-label" for="image">Gambar</label>
-                                        <small class="text-muted">Ukuran gambar berupa 4:3</small>
-                                        @error('image')
-                                        <small class="text-danger">{{ $message }}</small>
-                                        @enderror
-                                        <input type="file" class="form-control @error('image') is-invalid @enderror" id="image" name="image" accept="image/*" />
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label" for="title">Judul</label>
-                                        @error('title')
-                                        <small class="text-danger">{{ $message }}</small>
-                                        @enderror
-                                        <input type="text" class="form-control @error('title') is-invalid @enderror" id="title" name="title" placeholder="Masukkan Judul" />
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label" for="url">Url</label>
-                                        @error('url')
-                                        <small class="text-danger">{{ $message }}</small>
-                                        @enderror
-                                        <input type="text" class="form-control @error('url') is-invalid @enderror" id="url" name="url" placeholder="Masukkan Url Project atau Portfolio" />
-                                    </div>
-
-
-                                    <div class="mb-4">
-                                        <label class="form-label" for="category">Kategori</label>
-                                        @if(count($categories) == 0)
-                                        <small class="text-danger">Kategori belum tersedia</small>
-                                        <select class="form-control" name="category" id="category" disabled>
-                                            <option value="">Pilih Kategori</option>
-                                        </select>
-                                        @else
-                                        <select class="form-control" name="category" id="category">
-                                            <option value="">Pilih Kategori</option>
-                                            @foreach ($categories as $category)
-                                            <option value="{{ $category->id }}">{{ $category->name }}</option>
-                                            @endforeach
-                                        </select>
-                                        @endif
-                                    </div>
-
-                                    <button type="submit" class="btn btn-sm btn-primary">Tambahkan</button>
-                                    <a href="{{ route('portfolio') }}" class="btn btn-sm btn-secondary">Kembali</a>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- / Content -->
-
-            @include('component.footer-app')
-
-            <div class="content-backdrop fade"></div>
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <p class="section-label">Portfolio</p>
+            <h2 class="text-2xl font-bold text-ink">Buat Portfolio Baru</h2>
         </div>
+        <x-admin.button href="{{ route('portfolio') }}" variant="ghost" icon="arrow-left" size="sm">Kembali</x-admin.button>
     </div>
 
-</div>
+    <div class="max-w-2xl">
+        <form action="{{ route('portfolio.store') }}" method="POST" enctype="multipart/form-data" class="bento-card p-6 space-y-5">
+            @csrf
 
+            <x-admin.image-cropper name="image" ratio="4/3" label="Gambar" hint="Ukuran gambar 4:3 (disarankan)." required />
+
+            <x-admin.field name="title" label="Judul" placeholder="Masukkan judul portfolio" required />
+
+            <x-admin.field name="url" label="URL" placeholder="Masukkan URL project atau portfolio" />
+
+            <div class="space-y-1.5">
+                <label for="category" class="block text-sm font-medium text-ink">Kategori</label>
+                @if(count($categories) === 0)
+                    <p class="text-sm text-red-600">Kategori belum tersedia. Buat kategori dulu.</p>
+                    <select id="category" name="category" disabled class="field-input w-full opacity-50">
+                        <option value="">Pilih Kategori</option>
+                    </select>
+                @else
+                    <select id="category" name="category" class="field-input w-full">
+                        <option value="">Pilih Kategori</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}" @selected(old('category') == $category->id)>{{ $category->name }}</option>
+                        @endforeach
+                    </select>
+                @endif
+                @error('category')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
+            </div>
+
+            <div class="flex items-center gap-2 pt-2">
+                <x-admin.button type="submit" icon="plus">Tambahkan</x-admin.button>
+                <x-admin.button href="{{ route('portfolio') }}" variant="ghost">Batal</x-admin.button>
+            </div>
+        </form>
+    </div>
 @endsection

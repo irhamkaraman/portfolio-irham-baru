@@ -1,88 +1,36 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', 'Edit Keahlian')
 
 @section('content')
-
-
-<div class="layout-wrapper layout-content-navbar">
-    <div class="layout-container">
-
-        @include('component.sidebar-app')
-
-        <div class="layout-page">
-
-            @include('component.navbar-app')
-
-
-            <!-- Content wrapper -->
-            <div class="container-xxl flex-grow-1 container-p-y">
-                <h4 class="py-3 mb-4"><span class="text-primary fw-bold">Keahlian</span> Saya</h4>
-
-                <!-- Basic Layout -->
-                <div class="row">
-                    <div class="col-lg-6">
-                        <div class="card mb-4">
-                            <div class="card-header d-flex justify-content-between align-items-center">
-                                <h5 class="mb-0">Keahlian Edit</h5>
-                                <small class="text-muted float-end">Profil Utama</small>
-                            </div>
-                            <div class="card-body">
-
-                                @session('error')
-                                <div class="alert alert-danger alert-dismissible" role="alert">
-                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                    <div class="alert-message">{{ session('error') }}</div>
-                                </div>
-                                @endsession
-
-                                <form action="{{ route('services.update' , $service->id) }}" method="POST" enctype="multipart/form-data">
-                                    @csrf
-                                    @method('PUT')
-
-                                    @if($service->icon)
-                                    <div class="text-center mb-3">
-                                        <img src="{{ asset('storage/services/' . $service->icon) }}" alt="{{ $service->name }}" class="" width="100" style="object-fit: cover;" />
-                                    </div>
-                                    @endif
-
-                                    <div class="mb-3">
-                                        <label class="form-label" for="icon">icon</label>
-                                        <small class="text-muted">Ukuran gambar berupa .svg</small>
-                                        @error('icon')
-                                        <small class="text-danger">{{ $message }}</small>
-                                        @enderror
-                                        <input type="file" class="form-control @error('icon') is-invalid @enderror" id="icon" name="icon" accept="image/*" />
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label" for="title">Judul</label>
-                                        @error('title')
-                                        <small class="text-danger">{{ $message }}</small>
-                                        @enderror
-                                        <input type="text" class="form-control @error('title') is-invalid @enderror" id="title" name="title" value="{{ $service->title }}" />
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label" for="description">Deskripsi</label>
-                                        @error('description')
-                                        <small class="text-danger">{{ $message }}</small>
-                                        @enderror
-                                        <textarea name="description" id="description" class="form-control @error('description') is-invalid @enderror" rows="5"> {{ $service->description }}</textarea>
-                                    </div>
-
-                                    <button type="submit" class="btn btn-primary">Perbarui</button>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- / Content -->
-
-            @include('component.footer-app')
-
-            <div class="content-backdrop fade"></div>
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <p class="section-label">Keahlian</p>
+            <h2 class="text-2xl font-bold text-ink">Edit Keahlian</h2>
         </div>
+        <x-admin.button href="{{ route('services') }}" variant="ghost" icon="arrow-left" size="sm">Kembali</x-admin.button>
     </div>
 
-</div>
+    <div class="max-w-2xl">
+        <form action="{{ route('services.update', $service->id) }}" method="POST" enctype="multipart/form-data" class="bento-card p-6 space-y-5">
+            @csrf
+            @method('PUT')
+
+            @if($service->icon)
+                <div>
+                    <p class="text-sm font-medium text-ink mb-2">Ikon saat ini</p>
+                    <img src="{{ asset('storage/services/' . $service->icon) }}" alt="{{ $service->title }}" class="w-16 h-16 object-contain rounded-xl border border-line">
+                </div>
+            @endif
+
+            <x-admin.field name="icon" type="file" label="Ikon" hint="Format .svg disarankan. Kosongkan jika tidak ingin mengganti." />
+            <x-admin.field name="title" label="Judul" :value="$service->title" required />
+            <x-admin.field name="description" type="textarea" label="Deskripsi" :value="$service->description" rows="4" required />
+
+            <div class="flex items-center gap-2 pt-2">
+                <x-admin.button type="submit" icon="check">Perbarui</x-admin.button>
+                <x-admin.button href="{{ route('services') }}" variant="ghost">Batal</x-admin.button>
+            </div>
+        </form>
+    </div>
 @endsection

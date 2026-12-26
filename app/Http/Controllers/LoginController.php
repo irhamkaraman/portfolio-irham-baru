@@ -10,7 +10,7 @@ class LoginController extends Controller
     public function auth()
     {
         $user = User::find(1);
-        return view('app.auth.login', compact('user'));
+        return view('auth.login', compact('user'));
     }
 
     public function login(Request $request)
@@ -22,7 +22,7 @@ class LoginController extends Controller
 
         $credentials = $request->only('email', 'password');
         if (auth()->attempt($credentials)) {
-            return redirect()->intended('dashboard');
+            return redirect()->route('dashboard');
         } else {
             return redirect()->back()->withErrors(['email' => 'Akun tidak ditemukan.']);
         }

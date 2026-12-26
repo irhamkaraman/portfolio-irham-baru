@@ -1,7 +1,8 @@
 @extends('layouts.public')
 
 @php
-    $title = $post->title . ' — Blog ' . $user->name;
+    $cleanName = \App\Support\NameCleaner::clean($user->name);
+    $title = $post->title . ' — Blog ' . $cleanName;
     $description = $post->description;
 @endphp
 

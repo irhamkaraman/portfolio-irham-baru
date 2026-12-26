@@ -1,8 +1,9 @@
 @extends('layouts.public')
 
 @php
-    $description = $user->name . ' — web developer. Lihat proyek, keahlian, dan artikel terbaru.';
-    $title = 'Portfolio — ' . $user->name;
+    $cleanName = \App\Support\NameCleaner::clean($user->name);
+    $description = $cleanName . ' — web developer. Lihat proyek, keahlian, dan artikel terbaru.';
+    $title = 'Portfolio — ' . $cleanName;
 @endphp
 
 @section('content')
@@ -12,12 +13,12 @@
     <div class="bento-card bento-card--accent p-6 md:col-span-4 reveal">
         <div class="flex items-center gap-4">
             <img src="{{ asset('storage/avatar/' . $user->avatar) }}"
-                 alt="Foto profil {{ $user->name }}"
+                 alt="Foto profil {{ $cleanName }}"
                  width="96" height="96"
                  class="w-24 h-24 rounded-2xl object-cover border border-line-strong">
             <div>
                 <p class="section-label">Web Developer</p>
-                <h1 id="hero-heading" class="text-2xl font-bold text-ink mt-1">{{ $user->name }}</h1>
+                <h1 id="hero-heading" class="text-2xl font-bold text-ink mt-1">{{ $cleanName }}</h1>
                 <p class="text-sm text-ink-soft mt-1 flex items-center gap-1.5">
                     <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> {{ $user->address }}
                 </p>
@@ -64,17 +65,19 @@
         <h2 id="services-heading" class="text-xl font-bold text-ink">Layanan</h2>
         <span class="section-label">{{ $services->count() }} item</span>
     </div>
-    <div class="bento-grid">
+    <div class="bento-grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
         @forelse ($services as $service)
-            <div class="bento-card p-6 md:col-span-4 reveal">
-                <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-ice-tint text-ice mb-4">
-                    <i data-lucide="{{ $service->icon }}" class="w-5 h-5"></i>
+            <div class="bento-card p-6 md:col-span-1 reveal">
+                <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-ice-tint mb-4 overflow-hidden">
+                    <img src="{{ asset('storage/services/' . $service->icon) }}"
+                         alt="{{ $service->title }}" width="40" height="40" loading="lazy"
+                         class="w-8 h-8 object-contain">
                 </span>
                 <h3 class="font-semibold text-ink">{{ $service->title }}</h3>
                 <p class="text-sm text-ink-soft mt-1.5 leading-relaxed">{{ $service->description }}</p>
             </div>
         @empty
-            <div class="bento-card p-6 md:col-span-12 text-center text-ink-soft">Belum ada layanan.</div>
+            <div class="bento-card p-6 md:col-span-4 text-center text-ink-soft">Belum ada layanan.</div>
         @endforelse
     </div>
 </section>

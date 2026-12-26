@@ -1,108 +1,56 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', 'Edit Portfolio')
 
 @section('content')
-
-
-<div class="layout-wrapper layout-content-navbar">
-    <div class="layout-container">
-
-        @include('component.sidebar-app')
-
-        <div class="layout-page">
-
-            @include('component.navbar-app')
-
-
-            <!-- Content wrapper -->
-            <div class="container-xxl flex-grow-1 container-p-y">
-                <h4 class="py-3 mb-4"><span class="text-primary fw-bold">Portfolio</span> dan Project</h4>
-
-                <!-- Basic Layout -->
-                <div class="row">
-                    <div class="col-lg-6">
-                        <div class="card mb-4">
-                            <div class="card-header d-flex justify-content-between align-items-center">
-                                <h5 class="mb-0">Edit Portfolio</h5>
-                                <small class="text-muted float-end">Isi dengan benar</small>
-                            </div>
-                            <div class="card-body">
-
-                                @session('error')
-                                <div class="alert alert-danger alert-dismissible" role="alert">
-                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                    <div class="alert-message">{{ session('error') }}</div>
-                                </div>
-                                @endsession
-
-                                <form action="{{ route('portfolio.update', $portfolio->id) }}" method="POST" enctype="multipart/form-data">
-                                    @csrf
-                                    @method('PUT')
-
-                                    @if($portfolio->image)
-                                    <div class="mb-3 text-center">
-                                        <img src="{{ asset('storage/portfolio/' . $portfolio->image) }}" alt="{{ $portfolio->name }}" class="" width="100" style="object-fit: cover;" />
-                                    </div>
-                                    @endif
-
-                                    <div class="mb-3">
-                                        <label class="form-label" for="image">Gambar</label>
-                                        <small class="text-muted">Ukuran gambar berupa 4:3</small>
-                                        @error('image')
-                                        <small class="text-danger">{{ $message }}</small>
-                                        @enderror
-                                        <input type="file" class="form-control @error('image') is-invalid @enderror" id="image" name="image" accept="image/*" />
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label" for="title">Judul</label>
-                                        @error('title')
-                                        <small class="text-danger">{{ $message }}</small>
-                                        @enderror
-                                        <input type="text" class="form-control @error('title') is-invalid @enderror" id="title" name="title" value="{{ $portfolio->title }}" />
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <label class="form-label" for="url">Url</label>
-                                        @error('url')
-                                        <small class="text-danger">{{ $message }}</small>
-                                        @enderror
-                                        <input type="text" class="form-control @error('url') is-invalid @enderror" id="url" name="url" value="{{ $portfolio->url }}" />
-                                    </div>
-
-
-                                    <div class="mb-4">
-                                        <label class="form-label" for="category">Kategori</label>
-                                        @if(count($categories) == 0)
-                                        <small class="text-danger">Kategori belum tersedia</small>
-                                        <select class="form-control" name="category" id="category" disabled>
-                                            <option value="">Pilih Kategori</option>
-                                        </select>
-                                        @else
-                                        <select class="form-control" name="category" id="category">
-                                            <option value="">Pilih Kategori</option>
-                                            @foreach ($categories as $category)
-                                                <option value="{{ $category->id }}" {{ $category->id == $portfolio->category_id ? 'selected' : '' }}>{{ $category->name }}</option>
-                                            @endforeach
-                                        </select>
-                                        @endif
-                                    </div>
-
-                                    <button type="submit" class="btn btn-sm btn-primary">Perbarui</button>
-                                    <a href="{{ route('portfolio') }}" class="btn btn-sm btn-secondary">Kembali</a>
-                                </form>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <!-- / Content -->
-
-            @include('component.footer-app')
-
-            <div class="content-backdrop fade"></div>
+    <div class="flex items-center justify-between mb-6">
+        <div>
+            <p class="section-label">Portfolio</p>
+            <h2 class="text-2xl font-bold text-ink">Edit Portfolio</h2>
         </div>
+        <x-admin.button href="{{ route('portfolio') }}" variant="ghost" icon="arrow-left" size="sm">Kembali</x-admin.button>
     </div>
 
-</div>
+    <div class="max-w-2xl">
+        <form action="{{ route('portfolio.update', $portfolio->id) }}" method="POST" enctype="multipart/form-data" class="bento-card p-6 space-y-5">
+            @csrf
+            @method('PUT')
 
+            @if($portfolio->image)
+                <div class="mb-2">
+                    <p class="text-sm font-medium text-ink mb-2">Gambar saat ini</p>
+                    <img src="{{ asset('storage/portfolio/' . $portfolio->image) }}" alt="{{ $portfolio->title }}" class="w-40 h-30 object-cover rounded-xl border border-line">
+                </div>
+            @endif
+
+            <x-admin.image-cropper name="image" ratio="4/3" label="Gambar Baru" hint="Kosongkan jika tidak ingin mengganti. Ukuran 4:3." :current="$portfolio->image ? asset('storage/portfolio/' . $portfolio->image) : ''" />
+
+            <x-admin.field name="title" label="Judul" :value="$portfolio->title" required />
+
+            <x-admin.field name="url" label="URL" :value="$portfolio->url" />
+
+            <div class="space-y-1.5">
+                <label for="category" class="block text-sm font-medium text-ink">Kategori</label>
+                @if(count($categories) === 0)
+                    <p class="text-sm text-red-600">Kategori belum tersedia.</p>
+                    <select id="category" name="category" disabled class="field-input w-full opacity-50">
+                        <option value="">Pilih Kategori</option>
+                    </select>
+                @else
+                    <select id="category" name="category" class="field-input w-full">
+                        <option value="">Pilih Kategori</option>
+                        @foreach ($categories as $category)
+                            <option value="{{ $category->id }}" @selected(old('category', $portfolio->category_id) == $category->id)>{{ $category->name }}</option>
+                        @endforeach
+                    </select>
+                @endif
+                @error('category')<p class="text-sm text-red-600">{{ $message }}</p>@enderror
+            </div>
+
+            <div class="flex items-center gap-2 pt-2">
+                <x-admin.button type="submit" icon="check">Perbarui</x-admin.button>
+                <x-admin.button href="{{ route('portfolio') }}" variant="ghost">Batal</x-admin.button>
+            </div>
+        </form>
+    </div>
 @endsection

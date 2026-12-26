@@ -1,8 +1,9 @@
 @extends('layouts.public')
 
 @php
-    $title = $portfolio->title . ' — Proyek ' . $user->name;
-    $description = 'Studi kasus proyek "' . $portfolio->title . '" oleh ' . $user->name . '.';
+    $cleanName = \App\Support\NameCleaner::clean($user->name);
+    $title = $portfolio->title . ' — Proyek ' . $cleanName;
+    $description = 'Studi kasus proyek "' . $portfolio->title . '" oleh ' . $cleanName . '.';
     $categoryName = $portfolio->category?->name ?? 'Proyek';
 @endphp
 

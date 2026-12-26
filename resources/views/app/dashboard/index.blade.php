@@ -1,60 +1,59 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', 'Dashboard')
 
 @section('content')
+    @php $cleanName = \App\Support\NameCleaner::clean(auth()->user()->name ?? ''); @endphp
 
-
-<div class="layout-wrapper layout-content-navbar">
-    <div class="layout-container">
-
-        @include('component.sidebar-app')
-
-        <div class="layout-page">
-
-            @include('component.navbar-app')
-
-
-            <!-- Content wrapper -->
-            <div class="content-wrapper">
-                <!-- Content -->
-
-                <div class="container-xxl flex-grow-1 container-p-y">
-                    <div class="row">
-                        <div class="col-lg-8 mb-4 order-0">
-                            <div class="card">
-                                <div class="d-flex align-items-end row">
-                                    <div class="col-sm-7">
-                                        <div class="card-body">
-                                            <h5 class="card-title text-primary">Selamat Datang {{ auth()->user()->name }}! 🎉</h5>
-                                            <p class="mb-4">
-                                                Bagaimana perasaan anda sekarang ini?
-                                            </p>
-
-                                            <a href="{{ route('home') }}" target="_blank" class="btn btn-sm btn-outline-primary">HOME</a>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-5 text-center text-sm-left">
-                                        <div class="card-body pb-0 px-0 px-md-4">
-                                            <img src="../dist/img/illustrations/man-with-laptop-light.png" height="140" alt="View Badge User" data-app-dark-img="illustrations/man-with-laptop-dark.png" data-app-light-img="illustrations/man-with-laptop-light.png" />
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        
-                    </div>
-
-                </div>
-                <!-- / Content -->
-
-                @include('component.footer-app')
-
-                <div class="content-backdrop fade"></div>
+    {{-- Welcome --}}
+    <div class="bento-card p-6 mb-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <p class="section-label">Selamat datang kembali</p>
+                <h2 class="text-2xl font-bold text-ink mt-1">{{ $cleanName }} 👋</h2>
+                <p class="text-sm text-ink-soft mt-1">Kelola seluruh konten portfolio dari satu tempat.</p>
             </div>
+            <a href="{{ route('home') }}" target="_blank" class="btn btn-ghost">
+                <i data-lucide="external-link" class="w-4 h-4"></i> Lihat Situs
+            </a>
         </div>
-
     </div>
 
-    <div class="layout-overlay layout-menu-toggle"></div>
-</div>
+    {{-- Stats grid --}}
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
+        @foreach ([
+            ['label' => 'Portfolio', 'count' => $stats['portfolios'], 'icon' => 'folder-kanban', 'route' => route('portfolio'), 'tone' => 'ice'],
+            ['label' => 'Blog', 'count' => $stats['blogs'], 'icon' => 'newspaper', 'route' => route('blog'), 'tone' => 'ice'],
+            ['label' => 'Pesan Masuk', 'count' => $stats['contacts'], 'icon' => 'inbox', 'route' => route('contact'), 'tone' => 'ice'],
+            ['label' => 'Skill', 'count' => $stats['skills'], 'icon' => 'zap', 'route' => route('skills'), 'tone' => 'ice'],
+            ['label' => 'Service', 'count' => $stats['services'], 'icon' => 'sparkles', 'route' => route('services'), 'tone' => 'ice'],
+        ] as $stat)
+            <a href="{{ $stat['route'] }}" class="bento-card p-5 hover:border-line-strong transition-colors group">
+                <span class="inline-flex items-center justify-center w-9 h-9 rounded-lg bg-ice/10 text-ice mb-3">
+                    <i data-lucide="{{ $stat['icon'] }}" class="w-4 h-4"></i>
+                </span>
+                <p class="text-2xl font-bold text-ink group-hover:text-ice transition-colors">{{ $stat['count'] }}</p>
+                <p class="text-sm text-ink-soft mt-0.5">{{ $stat['label'] }}</p>
+            </a>
+        @endforeach
+    </div>
 
+    {{-- Quick actions --}}
+    <div class="bento-card p-6">
+        <h3 class="text-base font-semibold text-ink mb-4">Aksi Cepat</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <a href="{{ route('portfolio.add') }}" class="flex items-center gap-3 p-3 rounded-xl border border-line hover:border-ice/30 hover:bg-frost transition-colors">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-ice/10 text-ice"><i data-lucide="plus" class="w-4 h-4"></i></span>
+                <span class="text-sm font-medium text-ink">Tambah Portfolio</span>
+            </a>
+            <a href="{{ route('blog.add') }}" class="flex items-center gap-3 p-3 rounded-xl border border-line hover:border-ice/30 hover:bg-frost transition-colors">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-ice/10 text-ice"><i data-lucide="plus" class="w-4 h-4"></i></span>
+                <span class="text-sm font-medium text-ink">Tambah Blog</span>
+            </a>
+            <a href="{{ route('team.add') }}" class="flex items-center gap-3 p-3 rounded-xl border border-line hover:border-ice/30 hover:bg-frost transition-colors">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-ice/10 text-ice"><i data-lucide="user-plus" class="w-4 h-4"></i></span>
+                <span class="text-sm font-medium text-ink">Tambah Anggota Tim</span>
+            </a>
+        </div>
+    </div>
 @endsection
