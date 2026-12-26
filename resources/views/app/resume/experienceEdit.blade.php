@@ -65,7 +65,7 @@
                                         @error('description')
                                         <small class="text-danger">{{ $message }}</small>
                                         @enderror
-                                        <textarea name="description" id="description" class="form-control @error('description') is-invalid @enderror" rows="5"> Masukkan Deskripsi </textarea>
+                                        <textarea name="description" id="description" class="form-control @error('description') is-invalid @enderror" rows="5">{{ $experience->description }}</textarea>
                                     </div>
 
                                     <button type="submit" class="btn btn-sm btn-primary">Perbarui</button>

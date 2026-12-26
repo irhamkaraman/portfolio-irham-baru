@@ -8,16 +8,14 @@
 
     <title>
         @if (Request::is('auth'))
-        Login - Portfolion - Lazuardi Irham Karaman
+        Login - Portfolio - Lazuardi Irham Karaman
         @elseif (Request::is('dashboard'))
         Dashboard - Portfolio - Lazuardi Irham Karaman
         @else
         Portfolio - Lazuardi Irham Karaman
         @endif
     </title>
-
-    <meta name="description" content="" />
-
+    
     <!-- Favicon -->
     <link rel="icon" type="image/x-icon" href="{{ asset('storage/favicon/'. $user->favicon) }}" />
 

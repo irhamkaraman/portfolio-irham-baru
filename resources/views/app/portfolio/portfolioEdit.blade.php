@@ -87,7 +87,7 @@
                                         @endif
                                     </div>
 
-                                    <button type="submit" class="btn btn-sm btn-primary">Tambahkan</button>
+                                    <button type="submit" class="btn btn-sm btn-primary">Perbarui</button>
                                     <a href="{{ route('portfolio') }}" class="btn btn-sm btn-secondary">Kembali</a>
                                 </form>
                             </div>

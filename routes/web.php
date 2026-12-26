@@ -37,6 +37,7 @@ Route::get('/', [Controller::class, 'index'])->name('home');
 Route::get('auth', [LoginController::class, 'auth'])->name('login');
 Route::post('auth/login', [LoginController::class, 'login'])->name('login.submit');
 Route::get('logout', [LoginController::class, 'logout'])->name('logout');
+Route::post('/store', [ContactController::class, 'store'])->name('contact.store');
 
 Route::group(['middleware' => 'auth'], function () {
 
@@ -114,7 +115,6 @@ Route::group(['middleware' => 'auth'], function () {
 
     Route::prefix('/contact')->group( function () {
        Route::get('/', [ContactController::class, 'index'])->name('contact');
-       Route::post('/store', [ContactController::class, 'store'])->name('contact.store');
        Route::post('/delete/{id}', [ContactController::class, 'delete'])->name('contact.delete');
     });
 
