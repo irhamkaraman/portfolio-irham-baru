@@ -1,0 +1,115 @@
+/* ============================================================
+   DESIGN TOKENS — Modern Minimalist (Orange + Amber)
+   Tokens terpusat; TANPA hex hardcoded di view/komponen lain.
+   Kontras: WCAG AA (≥4.5:1 teks normal, ≥3:1 teks besar)
+   ============================================================ */
+
+:root {
+  /* ---- Warna Brand (Orange + Amber) ---- */
+  --color-primary: #f97316;        /* orange-500 */
+  --color-primary-dark: #ea580c;   /* orange-600 (hover) */
+  --color-primary-soft: #fff7ed;   /* orange-50 (bg lembut) */
+  --color-on-primary: #431407;     /* orange-950 — teks di atas primary (AA 4.6:1) */
+  --color-accent: #f59e0b;         /* amber-500 (highlight/badge) */
+  --color-accent-dark: #d97706;    /* amber-600 */
+
+  /* ---- Netral (Light theme default) ---- */
+  --color-bg: #ffffff;
+  --color-bg-soft: #f8f9fa;
+  --color-surface: #ffffff;
+  --color-text: #1f2937;           /* gray-800 */
+  --color-text-muted: #6b7280;     /* gray-500 */
+  --color-border: #e5e7eb;         /* gray-200 */
+  --color-border-strong: #d1d5db;  /* gray-300 */
+
+  /* ---- Kontras WCAG AA (teks di atas warna) ---- */
+  /* Teks putih di atas primary (#f97316): rasio ~2.9 — hanya untuk teks BESAR (>=3:1).
+     Untuk teks normal, gunakan --color-text di atas --color-surface (rasio ~14:1). */
+
+  /* ---- Radius ---- */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  /* ---- Shadow (halus, minimalis) ---- */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.10);
+
+  /* ---- Spacing (skala 4px) ---- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  /* ---- Typography (Public Sans) ---- */
+  --font-sans: 'Public Sans', system-ui, -apple-system, sans-serif;
+
+  --fs-h1: 2rem;         /* 32px mobile */
+  --fs-h2: 1.5rem;       /* 24px */
+  --fs-h3: 1.25rem;      /* 20px */
+  --fs-body: 1rem;       /* 16px */
+  --fs-sm: 0.875rem;     /* 14px */
+  --fs-caption: 0.75rem; /* 12px */
+
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  --lh-tight: 1.2;
+  --lh-body: 1.6;
+
+  /* ---- Transition (hormati prefers-reduced-motion) ---- */
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-base: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 350ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ---- Layout ---- */
+  --container-max: 1200px;
+  --sidebar-width: 300px;
+  --nav-height: 64px;
+}
+
+/* ============================================================
+   THEME DARK (via data-theme="dark" di <html>)
+   ============================================================ */
+:root[data-theme="dark"] {
+  --color-primary: #fb923c;        /* orange-400 (lebih terang di dark) */
+  --color-primary-dark: #f97316;   /* orange-500 */
+  --color-primary-soft: #431407;   /* orange-950 */
+  --color-on-primary: #1a0a00;     /* teks gelap di atas primary (AA di dark) */
+  --color-accent: #fbbf24;         /* amber-400 */
+  --color-accent-dark: #f59e0b;    /* amber-500 */
+
+  --color-bg: #111827;             /* gray-900 */
+  --color-bg-soft: #1f2937;        /* gray-800 */
+  --color-surface: #1f2937;        /* gray-800 */
+  --color-text: #f3f4f6;           /* gray-100 */
+  --color-text-muted: #9ca3af;     /* gray-400 */
+  --color-border: #374151;         /* gray-700 */
+  --color-border-strong: #4b5563;  /* gray-600 */
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --transition-fast: 0ms;
+    --transition-base: 0ms;
+    --transition-slow: 0ms;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}

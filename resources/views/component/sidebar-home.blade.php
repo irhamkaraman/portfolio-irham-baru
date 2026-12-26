@@ -6,7 +6,7 @@
 
         <div class="info-content">
             <h1 class="name" title="{{ $user->name }}">
-                <p>{{ $user->name }}</p>
+                {!! \App\Support\HtmlSanitizer::clean($user->name) !!}
             </h1>
 
             <p class="title">Web developer</p>

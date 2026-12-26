@@ -40,6 +40,8 @@
 
         @include('component.contact-home')
 
+        @include('component.footer-app')
+
     </div>
 </main>
 

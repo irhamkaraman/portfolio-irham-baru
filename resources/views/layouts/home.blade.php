@@ -1,12 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id" data-theme="light">
 
 <head>
     <meta charset="UTF-8" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="light dark" />
     <title>Portfolio - Lazuardi Irham Karaman</title>
-    
+
 <!-- Meta SEO -->
 <meta name="description" content="Lazuardi Irham Karaman adalah seorang web developer berpengalaman dalam pengembangan web, pemrograman, dan analisis sistem. Kunjungi portfolio saya untuk melihat hasil kerja dan proyek-proyek terbaik di bidang teknologi informasi dan pengembangan aplikasi web.">
 <meta name="keywords" content="Lazuardi Irham Karaman, portfolio, web developer, Laravel, JavaScript, pengembangan web, developer, IT, front-end, back-end, fullstack, programmer, sistem analisis">
@@ -58,16 +59,54 @@
 
     <link rel="stylesheet" href="{{ asset('assets/css/style.css') }}" />
 
+    <!-- Design System (Modern Minimalist: Orange + Amber) -->
+    <link rel="stylesheet" href="{{ asset('assets/css/tokens.css') }}" />
+    <link rel="stylesheet" href="{{ asset('assets/css/design-system.css') }}" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+    <!-- Dark/Light mode toggle -->
+    <script>
+        (function() {
+            const stored = localStorage.getItem('theme');
+            const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            document.documentElement.setAttribute('data-theme', stored || (prefersDark ? 'dark' : 'light'));
+        })();
+    </script>
 </head>
 
 <body>
 
+    <!-- Dark/Light toggle -->
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Ganti tema terang/gelap" title="Ganti tema">
+        <ion-icon name="moon-outline" class="icon-light"></ion-icon>
+        <ion-icon name="sunny-outline" class="icon-dark"></ion-icon>
+    </button>
+
     @yield('content')
 
     <script src="{{ asset('assets/js/script.js') }}"></script>
+    <script>
+        (function() {
+            const root = document.documentElement;
+            const toggle = document.getElementById('theme-toggle');
+            if (!toggle) return;
+            const applyIcon = () => {
+                const isDark = root.getAttribute('data-theme') === 'dark';
+                toggle.querySelector('.icon-light').style.display = isDark ? 'none' : 'block';
+                toggle.querySelector('.icon-dark').style.display = isDark ? 'block' : 'none';
+            };
+            applyIcon();
+            toggle.addEventListener('click', () => {
+                const isDark = root.getAttribute('data-theme') === 'dark';
+                root.setAttribute('data-theme', isDark ? 'light' : 'dark');
+                localStorage.setItem('theme', isDark ? 'light' : 'dark');
+                applyIcon();
+            });
+        })();
+    </script>
     <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
     <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
 
