@@ -115,7 +115,7 @@
                         <div class="modal-body">
                             <p style="margin-bottom: 10px;">{{ $blog->description }}</p>
                             <hr style="margin: 10px 0;">
-                            {!! strip_tags($blog->content, '<p><br><b><strong><i><em><u><ul><ol><li><a><h1><h2><h3><h4><h5><h6><blockquote><code><pre><hr><img>') !!}
+                            {!! \App\Support\HtmlSanitizer::clean($blog->content) !!}
                         </div>
 
                         <div class="modal-footer">

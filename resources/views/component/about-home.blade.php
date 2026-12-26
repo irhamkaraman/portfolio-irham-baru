@@ -4,7 +4,7 @@
     </header>
 
     <section class="about-text">
-        {!! strip_tags($user->about, '<p><br><b><strong><i><em><u><ul><ol><li><a><h1><h2><h3><h4><h5><h6><blockquote><code><pre><hr>') !!}
+        {!! \App\Support\HtmlSanitizer::clean($user->about) !!}
     </section>
 
     <section class="service">
