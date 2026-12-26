@@ -71,7 +71,7 @@ main {
 
 @media (min-width: 1024px) {
   main {
-    grid-template-columns: var(--sidebar-width) 1fr;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
     align-items: start;
     padding: var(--space-6);
   }
@@ -94,6 +94,8 @@ main {
   padding: var(--space-5);
   box-shadow: var(--shadow-md);
   position: relative;
+  min-width: 0;
+  width: auto;
 }
 
 @media (min-width: 1024px) {
@@ -173,23 +175,33 @@ main {
 .info_more-btn:hover { background: var(--color-primary); color: var(--color-on-primary); }
 .info_more-btn span { display: inline; }
 
-/* Mobile (< 1024px): tombol "Lihat Kontak" TIDAK boleh menimpa nama.
-   Di mobile sidebar-info berbentuk row (avatar + info-content), jadi tombol
-   di-demote dari position:absolute menjadi flex-item biasa di ujung kanan,
-   dan hanya ikon chevron yang tampil (perilaku template asli). */
-@media (max-width: 1023.98px) {
-  .sidebar-info { position: relative; }
+/* < 1250px: tombol "Lihat Kontak" TIDAK boleh menimpa nama.
+   Di mobile (< 1024px) sidebar-info berbentuk row (avatar + info-content),
+   jadi tombol di-demote dari position:absolute menjadi flex-item biasa di ujung
+   kanan, dan hanya ikon chevron yang tampil (perilaku template asli). */
+@media (max-width: 1249.98px) {
+  .sidebar-info { position: relative; flex-wrap: wrap; }
+
+  /* style.css membatasi .sidebar { max-height:112px/180px; overflow:hidden }.
+     Dengan tombol yang boleh turun ke baris 2 (flex-wrap), tinggi ini
+     memotong tombol. Izinkan sidebar membesar mengikuti isinya; kontak
+     (.sidebar-info_more) tetap tersembunyi lewat max-height:0 miliknya. */
+  .sidebar {
+    max-height: none;
+    overflow: visible;
+  }
 
   .info_more-btn {
     position: static;
     margin-left: auto;
     flex-shrink: 0;
     align-self: center;
-    padding: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-full);
   }
 
-  .info_more-btn span { display: none; }
-  .info_more-btn ion-icon { font-size: 1.25rem; }
+  .info_more-btn span { display: inline; }
+  .info_more-btn ion-icon { font-size: 1.1rem; }
 
   /* WAJIB: saat tombol jadi position:static (bukan absolute lagi), pseudo
      ::before (position:absolute; inset:1px; background: dark gradient) yang
@@ -204,12 +216,38 @@ main {
     flex: 1 1 auto;
     min-width: 0;
     padding-right: var(--space-2);
+    flex-basis: auto;
   }
 
   .info-content .name {
     white-space: normal;
     overflow: visible;
     text-overflow: clip;
+    min-width: 0;
+  }
+
+  /* Tombol "Lihat Kontak" di row (<1024px): biarkan flex-wrap menurunkannya
+     ke baris berikutnya bila nama butuh ruang, sehingga nama TIDAK pernah
+     terjejal ke 44px seperti sebelumnya. Saat ada ruang, ia tetap di ujung
+     kanan baris pertama (margin-left: auto). */
+  .info_more-btn {
+    margin-left: auto;
+  }
+}
+
+/* >= 1250px: sidebar jadi kolom kiri; style.css menyembunyikan tombol
+   (.info_more-btn { display: none }) tapi hanya di dalam media query.
+   Design-system menegaskan ulang dengan !important agar tak ketimpa.
+   Karena tombol disembunyikan, kontak WAJIB selalu tampil (tanpa perlu
+   klik tombol) — jika tidak, pengguna tak bisa melihat kontak sama sekali. */
+@media (min-width: 1250px) {
+  .info_more-btn { display: none !important; }
+  .info_more-btn::before { content: none !important; }
+
+  .sidebar-info_more {
+    max-height: none;
+    opacity: 1;
+    overflow: visible;
   }
 }
 
@@ -965,6 +1003,9 @@ textarea.form-input {
   padding-bottom: var(--space-3);
   scroll-snap-type: inline mandatory;
   -webkit-overflow-scrolling: touch;
+  /* Netralkan margin: 0 -15px dari style.css yang melebarkan list keluar
+     padding article dan memicu horizontal overflow halaman. */
+  margin: 0;
 }
 
 .testimonials-item {
@@ -988,27 +1029,96 @@ textarea.form-input {
    menggambar interior gelap --bg-gradient-jet di atas background kartu). */
 .content-card::before { content: none; }
 
+/* Layout bersih avatar + teks: flex row, TANPA position:absolute dari style.css
+   (yang membuat avatar translate(15px,-25px) & menimpa nama). Foto tidak pernah
+   overlap dengan nama karena keduanya jadi item flex terpisah. */
+.testimonials-avatar-box {
+  position: static;
+  transform: none;
+  background: none;
+  border-radius: var(--radius-md);
+  box-shadow: none;
+  flex-shrink: 0;
+}
+
 .testimonials-avatar-box img {
   width: 60px;
   height: 60px;
   object-fit: cover;
   border-radius: var(--radius-md);
-  margin-bottom: var(--space-3);
 }
 
-.testimonials-item-title { margin-bottom: var(--space-2); }
-.testimonials-text { color: var(--color-text-muted); font-size: var(--fs-sm); line-height: var(--lh-body); margin: 0; }
+/* Konten kartu testimonial: avatar kiri, teks kanan, sejajar di atas. */
+.content-card .testimonials-avatar-box {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+/* Pindahkan teks ke wrapper flex: avatar di kiri, title+desc di kanan.
+   Karena avatar & text jadi sibling flex, tidak akan overlap. */
+.testimonials-item .content-card {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.testimonials-item .testimonials-avatar-box {
+  margin-bottom: 0;
+}
+
+.testimonials-item .content-card > :not(.testimonials-avatar-box) {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.testimonials-item-title {
+  margin-bottom: var(--space-2);
+  margin-left: 0;
+}
+
+.testimonials-text {
+  color: var(--color-text-muted);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  margin: 0;
+}
 
 /* ---- Clients / Technologies ---- */
 .clients { margin-top: var(--space-6); }
 .clients-title { margin-bottom: var(--space-4); }
 
+/* Satu baris horizontal scroll (bukan multi-row grid). Template asli memakai
+   overflow-x:auto + min-width per item; style.css menyetel .clients-item
+   { min-width: 50% } & flex-wrap (default) yang membuat logo turun 2-3 baris
+   dan "berlubang". Reset: nowrap + overflow-x auto + min-width tetap. */
 .clients-list {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: var(--space-4);
   align-items: center;
+  overflow-x: auto;
+  padding: var(--space-2) var(--space-1);
+  scroll-behavior: smooth;
+  scroll-snap-type: inline mandatory;
+  overscroll-behavior-inline: contain;
+  -webkit-overflow-scrolling: touch;
+  /* Netralkan margin: 0 -15px dari style.css yang melebarkan list keluar
+     padding article dan memicu horizontal overflow halaman. */
+  margin: 0;
 }
+
+.clients-item {
+  flex-shrink: 0;
+  min-width: 96px;
+  scroll-snap-align: start;
+}
+
+/* Netralkan min-width per breakpoint dari style.css (50% / 33.33% / 25%)
+   yang memaksa logo menjadi grid multi-row. Selalu 1 baris horizontal. */
+@media (min-width: 450px) { .clients-item { min-width: 96px; } }
+@media (min-width: 580px) { .clients-item { min-width: 96px; } }
+@media (min-width: 1024px) { .clients-item { min-width: 96px; } }
 
 .clients-item img {
   width: 80px;
@@ -1027,3 +1137,71 @@ textarea.form-input {
 .has-scrollbar::-webkit-scrollbar-track { background: var(--color-bg-soft); border-radius: var(--radius-full); }
 .has-scrollbar::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: var(--radius-full); }
 .has-scrollbar::-webkit-scrollbar-thumb:hover { background: var(--color-primary); }
+
+/* ============================================================
+   FIX LAYOUT — BREAKPOINT DESKTOP (>= 1024px & >= 1250px)
+   Netralkan override style.css yang merusak grid design-system.
+   ============================================================ */
+
+/* Netralkan width tetap .sidebar/article dari style.css di tiap breakpoint
+   (520px / 700px / 950px) — dalam grid design-system kolom 1fr, lebar
+   artikel harus auto (mengisi kolom), bukan angka tetap. */
+@media (min-width: 580px) {
+  .sidebar, article { width: auto; max-width: 100%; }
+}
+@media (min-width: 768px) {
+  .sidebar, article { width: auto; max-width: 100%; }
+}
+@media (min-width: 1024px) {
+  article { width: auto; max-width: 100%; }
+}
+
+/* >= 1024px: style.css menetapkan .main-content { width:max-content }
+   dan .sidebar, article { width: 950px } — memaksa overflow horizontal.
+   Reset ke grid column 1fr yang fleksibel. */
+@media (min-width: 1024px) {
+  .main-content {
+    width: 100%;
+    min-width: 0;
+    margin: 0;
+    max-width: none;
+  }
+
+  .sidebar {
+    width: auto;
+    max-height: none;
+    height: auto;
+    padding-top: var(--space-5);
+    overflow: visible;
+  }
+}
+
+/* >= 1250px: style.css menyetel main ke display:flex + .main-content
+   width:75% (konflik dengan grid). Netralkan agar grid tetap dipakai,
+   dan sidebar tidak lagi diberi padding-top 60px + height:100%. */
+@media (min-width: 1250px) {
+  main {
+    display: grid;
+    grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-5);
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding: var(--space-6);
+  }
+
+  .main-content {
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: var(--space-5);
+    max-height: none;
+    height: auto;
+    padding-top: var(--space-5);
+    margin-bottom: 0;
+  }
+}
