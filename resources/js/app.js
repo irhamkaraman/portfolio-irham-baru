@@ -196,3 +196,88 @@ if (document.readyState === 'loading') {
 } else {
     mountIcons();
 }
+
+/* ============================================================
+   EDITORIAL PERSONAL BRAND — Near-Black + Electric Coral
+   Public-only interactions. All gated on [data-design="editorial"].
+   ============================================================ */
+const isEditorial = () => document.documentElement.getAttribute('data-design') === 'editorial';
+
+/* --- Coral cursor dot (desktop only, spring lerp) --- */
+(function initCoralCursor() {
+    if (!isEditorial()) return;
+    const dot = document.querySelector('.coral-cursor-dot');
+    if (!dot) return;
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    let targetX = window.innerWidth / 2;
+    let targetY = window.innerHeight / 2;
+    let curX = targetX;
+    let curY = targetY;
+    let raf = null;
+
+    document.addEventListener('mousemove', (e) => {
+        targetX = e.clientX;
+        targetY = e.clientY;
+        dot.style.opacity = '1';
+        if (!raf) raf = requestAnimationFrame(loop);
+    }, { passive: true });
+
+    function loop() {
+        curX += (targetX - curX) * 0.18; // lerp
+        curY += (targetY - curY) * 0.18;
+        dot.style.left = `${curX}px`;
+        dot.style.top = `${curY}px`;
+        raf = (Math.abs(targetX - curX) > 0.5 || Math.abs(targetY - curY) > 0.5)
+            ? requestAnimationFrame(loop)
+            : null;
+    }
+
+    // Hover on project cards -> enlarge to "View" badge
+    document.querySelectorAll('.project-card').forEach((card) => {
+        card.addEventListener('mouseenter', () => dot.classList.add('is-large'));
+        card.addEventListener('mouseleave', () => dot.classList.remove('is-large'));
+    });
+
+    document.addEventListener('mouseleave', () => { dot.style.opacity = '0'; });
+})();
+
+/* --- Infinite logo marquee — duplicate content for seamless loop --- */
+(function initMarquee() {
+    if (!isEditorial()) return;
+    const track = document.querySelector('.marquee-track');
+    if (!track) return;
+    // Duplicate children so translateX(-50%) loops seamlessly
+    track.innerHTML += track.innerHTML;
+})();
+
+/* --- Editorial scroll reveal (IntersectionObserver) --- */
+(function initEditorialReveal() {
+    if (!isEditorial()) return;
+    const els = document.querySelectorAll('.reveal-editorial');
+    if (!els.length) return;
+    if (!('IntersectionObserver' in window)) {
+        els.forEach((el) => el.classList.add('is-visible'));
+        return;
+    }
+    const io = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('is-visible');
+                io.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+    els.forEach((el) => io.observe(el));
+})();
+
+/* --- Editorial navbar — dark blur when scrolled --- */
+(function initEditorialNav() {
+    if (!isEditorial()) return;
+    const nav = document.querySelector('.nav-editorial');
+    if (!nav) return;
+    const onScroll = () => nav.classList.toggle('is-scrolled', window.scrollY > 24);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+})();

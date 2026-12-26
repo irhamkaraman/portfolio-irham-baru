@@ -2,201 +2,255 @@
 
 @php
     $cleanName = \App\Support\NameCleaner::clean($user->name);
-    $description = $cleanName . ' — web developer. Lihat proyek, keahlian, dan artikel terbaru.';
-    $title = 'Portfolio — ' . $cleanName;
+    // Nama split jadi 2 kata untuk overlap (IRHAM / KARAMAN)
+    $nameParts = preg_split('/\s+/u', $cleanName);
+    $nameFirst = $nameParts[0] ?? 'IRHAM';
+    $nameLast = $nameParts[1] ?? 'KARAMAN';
+    $title = $cleanName . ' — Web Developer · Full-Stack Engineer';
+    $description = $cleanName . ' — web developer & full-stack engineer. Lihat proyek unggulan, keahlian, dan artikel terbaru.';
+    // Angka dinamis dari DB
+    $expYears = $experiences->count() > 0
+        ? max(1, \Carbon\Carbon::parse($experiences->first()->start_date)->diffInYears(now()) + 1)
+        : 1;
 @endphp
 
 @section('content')
-{{-- Hero: profile + intro — measured, asymmetric --}}
-<section class="bento-grid mb-8" aria-labelledby="hero-heading">
-    {{-- Profile card (col-span 4) --}}
-    <div class="bento-card bento-card--accent p-6 md:col-span-4 reveal">
-        <div class="flex items-center gap-4">
-            <img src="{{ asset('storage/avatar/' . $user->avatar) }}"
-                 alt="Foto profil {{ $cleanName }}"
-                 width="96" height="96"
-                 class="w-24 h-24 rounded-2xl object-cover border border-line-strong">
-            <div>
-                <p class="section-label">Web Developer</p>
-                <h1 id="hero-heading" class="text-2xl font-bold text-ink mt-1">{{ $cleanName }}</h1>
-                <p class="text-sm text-ink-soft mt-1 flex items-center gap-1.5">
-                    <i data-lucide="map-pin" class="w-3.5 h-3.5"></i> {{ $user->address }}
-                </p>
-            </div>
-        </div>
-        <div class="mt-5 flex flex-wrap gap-2">
-            <span class="tag tag--accent flex items-center gap-1.5">
-                <i data-lucide="circle-dot" class="w-3 h-3"></i> Tersedia untuk proyek
-            </span>
-            <a href="{{ route('public.contact') }}" class="tag hover:border-ice hover:text-ice-dark transition-colors">
-                Hubungi saya
-            </a>
-        </div>
-    </div>
 
-    {{-- Intro + quick stats (col-span 8) --}}
-    <div class="bento-card p-6 md:col-span-8 flex flex-col justify-between reveal">
-        <div>
-            <p class="section-label mb-2">Tentang singkat</p>
-            <p class="text-ink-soft leading-relaxed line-clamp-3">
-                {{ strip_tags($user->about) }}
-            </p>
+{{-- 1. HERO — Name & Portrait overlap --}}
+<section class="relative min-h-screen flex flex-col justify-center overflow-hidden px-4 sm:px-6" aria-labelledby="hero-heading">
+    <div class="max-w-6xl mx-auto w-full">
+        {{-- Eyebrow --}}
+        <p class="eyebrow reveal-editorial is-visible">Web Developer · Full-Stack Engineer</p>
+
+        {{-- Name first line — behind portrait (z-0) --}}
+        <div class="hero-name-layer mt-6">
+            <span class="hero-name reveal-name"><span>{{ $nameFirst }}</span></span>
         </div>
-        <div class="mt-6 grid grid-cols-3 gap-4 border-t border-line pt-5">
-            <div>
-                <p class="text-2xl font-bold text-ink font-mono">{{ $skills->count() }}</p>
-                <p class="text-xs text-ink-soft mt-1">Keahlian</p>
-            </div>
-            <div>
-                <p class="text-2xl font-bold text-ink font-mono">{{ $portfolios->count() }}</p>
-                <p class="text-xs text-ink-soft mt-1">Proyek</p>
-            </div>
-            <div>
-                <p class="text-2xl font-bold text-ink font-mono">{{ $blogs->count() }}</p>
-                <p class="text-xs text-ink-soft mt-1">Artikel</p>
-            </div>
+
+        {{-- Portrait — center, overlaps name (z-10) --}}
+        <div class="hero-portrait-layer flex justify-center -my-[6vw] md:-my-[8vw]">
+            <img src="{{ asset('assets/images/hero-portrait.webp') }}"
+                 onerror="this.onerror=null;this.src='{{ asset('assets/images/hero-portrait.jpeg') }}'"
+                 alt="Potret {{ $cleanName }}"
+                 width="800" height="1001"
+                 fetchpriority="high"
+                 class="reveal-portrait hero-portrait w-[min(72vw,520px)] md:w-[min(40vw,540px)] object-top object-contain select-none"
+                 style="mask-image: radial-gradient(ellipse 72% 78% at 50% 45%, #000 58%, transparent 92%);
+                        -webkit-mask-image: radial-gradient(ellipse 72% 78% at 50% 45%, #000 58%, transparent 92%);">
+        </div>
+
+        {{-- Name second line — in front of portrait (z-20) --}}
+        <div class="hero-name-front flex justify-end -mt-[6vw] md:-mt-[8vw]">
+            <span class="hero-name reveal-name" style="animation-delay:0.15s"><span>{{ $nameLast }}</span></span>
+        </div>
+
+        {{-- Positioning statement from $user->about (first line, sanitized) --}}
+        <div class="mt-10 max-w-xl">
+            <p class="text-muted-foreground text-base md:text-lg leading-relaxed">
+                {{ \Illuminate\Support\Str::limit(strip_tags($user->about), 140) }}
+            </p>
+            <a href="{{ route('public.contact') }}" class="btn-coral mt-8">
+                Let's talk <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
         </div>
     </div>
 </section>
 
-{{-- Services --}}
-<section class="mb-12" aria-labelledby="services-heading">
-    <div class="flex items-center justify-between mb-6">
-        <h2 id="services-heading" class="text-xl font-bold text-ink">Layanan</h2>
-        <span class="section-label">{{ $services->count() }} item</span>
-    </div>
-    <div class="bento-grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
-        @forelse ($services as $service)
-            <div class="bento-card p-6 md:col-span-1 reveal">
-                <span class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-ice-tint mb-4 overflow-hidden">
-                    <img src="{{ asset('storage/services/' . $service->icon) }}"
-                         alt="{{ $service->title }}" width="40" height="40" loading="lazy"
-                         class="w-8 h-8 object-contain">
-                </span>
-                <h3 class="font-semibold text-ink">{{ $service->title }}</h3>
-                <p class="text-sm text-ink-soft mt-1.5 leading-relaxed">{{ $service->description }}</p>
-            </div>
+{{-- 2. LOGO MARQUEE — infinite, from $technologies --}}
+<section class="border-y border-line py-6 overflow-hidden" aria-label="Teknologi yang dikuasai">
+    <div class="marquee-track">
+        @forelse ($technologies as $tech)
+            <a href="{{ $tech->url }}" target="_blank" rel="noopener noreferrer"
+               class="marquee-item flex items-center gap-3 shrink-0" title="{{ parse_url($tech->url, PHP_URL_HOST) }}">
+                <img src="{{ asset('storage/technologies/' . $tech->image) }}"
+                     alt="{{ parse_url($tech->url, PHP_URL_HOST) }}"
+                     width="28" height="28" loading="lazy"
+                     class="w-7 h-7 object-contain">
+                <span class="eyebrow !tracking-[0.14em] text-muted-foreground">{{ parse_url($tech->url, PHP_URL_HOST) }}</span>
+            </a>
         @empty
-            <div class="bento-card p-6 md:col-span-4 text-center text-ink-soft">Belum ada layanan.</div>
+            <span class="eyebrow text-muted-foreground">Teknologi akan segera tampil</span>
         @endforelse
     </div>
 </section>
 
-{{-- Skills + Tech stack --}}
-<section class="mb-12" aria-labelledby="skills-heading">
-    <div class="flex items-center justify-between mb-6">
-        <h2 id="skills-heading" class="text-xl font-bold text-ink">Keahlian &amp; Teknologi</h2>
-        <span class="section-label">hard skills</span>
+{{-- 3. SERVICES / WHAT I DO — grid bersih, index coral --}}
+<section class="max-w-6xl mx-auto px-4 sm:px-6 py-24 md:py-32" aria-labelledby="services-heading">
+    <div class="flex items-end justify-between mb-14">
+        <h2 id="services-heading" class="font-display text-[clamp(30px,4vw,56px)] leading-tight text-foreground">What I do</h2>
+        <span class="eyebrow text-muted-foreground">{{ str_pad($services->count(), 2, '0', STR_PAD_LEFT) }}</span>
     </div>
-    <div class="bento-grid">
-        <div class="bento-card p-6 md:col-span-6 reveal">
-            <p class="section-label mb-4">Keahlian</p>
-            <div class="space-y-3">
-                @forelse ($skills as $skill)
-                    <div>
-                        <div class="flex items-center justify-between text-sm">
-                            <span class="font-medium text-ink">{{ $skill->title }}</span>
-                            <span class="font-mono text-xs text-ink-soft">{{ $skill->range }}%</span>
-                        </div>
-                        <div class="mt-1.5 h-1.5 rounded-full bg-frost overflow-hidden">
-                            <div class="h-full rounded-full bg-ice" style="width: {{ min(100, (int) $skill->range) }}%"></div>
-                        </div>
-                    </div>
-                @empty
-                    <p class="text-sm text-ink-soft">Belum ada keahlian.</p>
-                @endforelse
-            </div>
-        </div>
-
-        <div class="bento-card p-6 md:col-span-6 reveal">
-            <p class="section-label mb-4">Tech Stack</p>
-            <div class="flex flex-wrap gap-3">
-                @forelse ($technologies as $tech)
-                    <a href="{{ $tech->url }}" target="_blank" rel="noopener noreferrer"
-                       class="flex items-center gap-2 px-3 py-2 rounded-xl border border-line bg-frost hover:border-ice transition-colors"
-                       title="{{ parse_url($tech->url, PHP_URL_HOST) }}">
-                        <img src="{{ asset('storage/technologies/' . $tech->image) }}"
-                             alt="{{ parse_url($tech->url, PHP_URL_HOST) }}"
-                             width="24" height="24" loading="lazy"
-                             class="w-6 h-6 object-contain">
-                        <span class="font-mono text-xs text-ink-soft">{{ parse_url($tech->url, PHP_URL_HOST) }}</span>
-                    </a>
-                @empty
-                    <p class="text-sm text-ink-soft">Belum ada teknologi.</p>
-                @endforelse
-            </div>
-        </div>
-    </div>
-</section>
-
-{{-- Featured projects --}}
-<section class="mb-12" aria-labelledby="projects-heading">
-    <div class="flex items-center justify-between mb-6">
-        <h2 id="projects-heading" class="text-xl font-bold text-ink">Proyek Unggulan</h2>
-        <a href="{{ route('public.projects') }}" class="text-sm font-medium text-ice hover:text-ice-dark flex items-center gap-1">
-            Lihat semua <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-        </a>
-    </div>
-    <div class="bento-grid">
-        @forelse ($portfolios->take(3) as $portfolio)
-            <a href="{{ route('public.project', $portfolio) }}" class="bento-card overflow-hidden md:col-span-4 reveal group">
-                <div class="aspect-[4/3] overflow-hidden bg-frost">
-                    <img src="{{ asset('storage/portfolio/' . $portfolio->image) }}"
-                         alt="{{ $portfolio->title }}"
-                         width="400" height="300" loading="lazy"
-                         class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300">
-                </div>
-                <div class="p-5">
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-semibold text-ink group-hover:text-ice transition-colors">{{ $portfolio->title }}</h3>
-                        <i data-lucide="arrow-up-right" class="w-4 h-4 text-ink-soft"></i>
-                    </div>
-                    @if ($portfolio->category)
-                        <span class="tag mt-2 inline-block">{{ $portfolio->category->name }}</span>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-14">
+        @forelse ($services as $i => $service)
+            <div class="reveal-editorial group border-t border-line pt-8">
+                <div class="flex items-start justify-between">
+                    <span class="eyebrow">{{ str_pad($i + 1, 2, '0', STR_PAD_LEFT) }}</span>
+                    @if ($service->icon && \Illuminate\Support\Str::endsWith($service->icon, ['.svg', '.png', '.jpg', '.jpeg', '.webp']))
+                        <img src="{{ asset('storage/services/' . $service->icon) }}" alt="" width="32" height="32" loading="lazy" class="w-8 h-8 object-contain opacity-70">
                     @endif
                 </div>
-            </a>
+                <h3 class="font-display text-xl md:text-2xl text-foreground mt-6">{{ $service->title }}</h3>
+                <p class="text-muted-foreground mt-3 leading-relaxed">{{ $service->description }}</p>
+            </div>
         @empty
-            <div class="bento-card p-6 md:col-span-12 text-center text-ink-soft">Belum ada proyek.</div>
+            <p class="text-muted-foreground">Belum ada layanan.</p>
         @endforelse
     </div>
 </section>
 
-{{-- Latest blog --}}
-<section class="mb-12" aria-labelledby="blog-heading">
-    <div class="flex items-center justify-between mb-6">
-        <h2 id="blog-heading" class="text-xl font-bold text-ink">Blog Terbaru</h2>
-        <a href="{{ route('public.blog') }}" class="text-sm font-medium text-ice hover:text-ice-dark flex items-center gap-1">
-            Semua artikel <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-        </a>
-    </div>
-    <div class="bento-grid">
-        @forelse ($blogs->take(2) as $post)
-            <a href="{{ route('public.blog-post', $post) }}" class="bento-card overflow-hidden md:col-span-6 reveal group">
-                <div class="aspect-[3/2] overflow-hidden bg-frost">
-                    <img src="{{ asset('storage/blogs/' . $post->image) }}"
-                         alt="{{ $post->title }}"
-                         width="400" height="267" loading="lazy"
-                         class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300">
-                </div>
-                <div class="p-5">
-                    <p class="font-mono text-xs text-ink-soft mb-1">{{ \Carbon\Carbon::parse($post->published_at)->translatedFormat('d M Y') }}</p>
-                    <h3 class="font-semibold text-ink group-hover:text-ice transition-colors">{{ $post->title }}</h3>
-                    <p class="text-sm text-ink-soft mt-1.5 line-clamp-2">{{ $post->description }}</p>
-                </div>
+{{-- 4. SELECTED WORK — grid 2 kolom, recent projects --}}
+<section class="border-t border-line py-24 md:py-32" aria-labelledby="work-heading">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex items-end justify-between mb-14">
+            <h2 id="work-heading" class="font-display text-[clamp(30px,4vw,56px)] leading-tight text-foreground">Selected Work</h2>
+            <a href="{{ route('public.projects') }}" class="eyebrow hover:text-primary transition-colors flex items-center gap-1">
+                View all projects <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
             </a>
-        @empty
-            <div class="bento-card p-6 md:col-span-12 text-center text-ink-soft">Belum ada artikel.</div>
-        @endforelse
+        </div>
+        <div class="grid md:grid-cols-2 gap-8">
+            @forelse ($portfolios->take(4) as $portfolio)
+                <a href="{{ route('public.project', $portfolio) }}" class="project-card group block reveal-editorial">
+                    <div class="aspect-[4/3] overflow-hidden bg-card rounded-2xl border border-line">
+                        <img src="{{ asset('storage/portfolio/' . $portfolio->image) }}"
+                             alt="{{ $portfolio->title }}"
+                             width="800" height="600" loading="lazy"
+                             class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex items-center justify-between mt-5">
+                        <h3 class="font-display text-lg md:text-xl text-foreground group-hover:text-primary transition-colors">{{ $portfolio->title }}</h3>
+                        <i data-lucide="arrow-up-right" class="w-5 h-5 text-primary"></i>
+                    </div>
+                    @if ($portfolio->category)
+                        <p class="eyebrow !tracking-[0.14em] text-muted-foreground mt-1">{{ $portfolio->category->name }}</p>
+                    @endif
+                </a>
+            @empty
+                <p class="text-muted-foreground md:col-span-2">Belum ada proyek.</p>
+            @endforelse
+        </div>
     </div>
 </section>
 
-{{-- CTA --}}
-<section class="bento-card bento-card--accent p-8 text-center reveal" aria-labelledby="cta-heading">
-    <h2 id="cta-heading" class="text-2xl font-bold text-ink">Mari bekerja sama</h2>
-    <p class="text-ink-soft mt-2 max-w-md mx-auto">Punya proyek atau ingin berdiskusi? Saya terbuka untuk kolaborasi.</p>
-    <a href="{{ route('public.contact') }}" class="btn btn-primary mt-6">
-        <i data-lucide="mail" class="w-4 h-4"></i> Hubungi Saya
-    </a>
+{{-- 5. EXPERIENCE & RESUME ROWS --}}
+<section class="border-t border-line py-24 md:py-32" aria-labelledby="experience-heading">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <h2 id="experience-heading" class="font-display text-[clamp(30px,4vw,56px)] leading-tight text-foreground mb-14">Experience &amp; Resume</h2>
+        <div class="space-y-0">
+            @forelse ($experiences as $exp)
+                <a href="{{ route('public.about') }}" class="row-link group flex items-center justify-between gap-6 border-t border-line py-8 reveal-editorial">
+                    <div class="row-text transition-transform">
+                        <h3 class="font-display text-lg md:text-2xl text-foreground">{{ $exp->title }}</h3>
+                        <p class="text-muted-foreground mt-2 line-clamp-2 max-w-xl">{{ $exp->description }}</p>
+                    </div>
+                    <div class="flex items-center gap-6 shrink-0">
+                        <span class="eyebrow !tracking-[0.14em] text-muted-foreground">{{ $exp->start_date }} — {{ $exp->end_date }}</span>
+                        <i data-lucide="arrow-up-right" class="row-arrow w-5 h-5 text-primary"></i>
+                    </div>
+                </a>
+            @empty
+                <p class="text-muted-foreground border-t border-line pt-8">Belum ada pengalaman.</p>
+            @endforelse
+        </div>
+        <div class="mt-8">
+            <a href="{{ route('public.about') }}" class="eyebrow hover:text-primary transition-colors flex items-center gap-1">
+                Full resume <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </a>
+        </div>
+    </div>
 </section>
+
+{{-- 6. SELECTED WRITING — editorial minimal, no big thumbs --}}
+<section class="border-t border-line py-24 md:py-32" aria-labelledby="writing-heading">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <div class="flex items-end justify-between mb-14">
+            <h2 id="writing-heading" class="font-display text-[clamp(30px,4vw,56px)] leading-tight text-foreground">Selected Writing</h2>
+            <a href="{{ route('public.blog') }}" class="eyebrow hover:text-primary transition-colors flex items-center gap-1">
+                All articles <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </a>
+        </div>
+        <div class="space-y-0">
+            @forelse ($blogs->take(4) as $post)
+                <a href="{{ route('public.blog-post', $post) }}" class="row-link group flex items-center justify-between gap-6 border-t border-line py-7 reveal-editorial">
+                    <div class="row-text transition-transform">
+                        <h3 class="font-display text-lg md:text-xl text-foreground">{{ $post->title }}</h3>
+                        <p class="text-muted-foreground mt-1.5 line-clamp-1 max-w-xl">{{ $post->description }}</p>
+                    </div>
+                    <div class="flex items-center gap-6 shrink-0">
+                        <span class="eyebrow !tracking-[0.14em] text-muted-foreground">
+                            {{ \Carbon\Carbon::parse($post->published_at)->translatedFormat('Y') }}
+                        </span>
+                        <i data-lucide="arrow-up-right" class="row-arrow w-5 h-5 text-primary"></i>
+                    </div>
+                </a>
+            @empty
+                <p class="text-muted-foreground border-t border-line pt-8">Belum ada artikel.</p>
+            @endforelse
+        </div>
+    </div>
+</section>
+
+{{-- 7. NUMBERS — 4 besar coral, dinamis dari DB --}}
+<section class="border-t border-line py-20 md:py-24" aria-label="Statistik">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-2 md:grid-cols-4 gap-y-12">
+        <div class="reveal-editorial">
+            <p class="font-display text-[clamp(40px,6vw,72px)] leading-none text-primary">{{ str_pad($portfolios->count(), 2, '0', STR_PAD_LEFT) }}</p>
+            <p class="eyebrow !tracking-[0.14em] text-muted-foreground mt-3">Projects</p>
+        </div>
+        <div class="reveal-editorial">
+            <p class="font-display text-[clamp(40px,6vw,72px)] leading-none text-primary">{{ str_pad($skills->count(), 2, '0', STR_PAD_LEFT) }}</p>
+            <p class="eyebrow !tracking-[0.14em] text-muted-foreground mt-3">Skills</p>
+        </div>
+        <div class="reveal-editorial">
+            <p class="font-display text-[clamp(40px,6vw,72px)] leading-none text-primary">{{ str_pad($blogs->count(), 2, '0', STR_PAD_LEFT) }}</p>
+            <p class="eyebrow !tracking-[0.14em] text-muted-foreground mt-3">Articles</p>
+        </div>
+        <div class="reveal-editorial">
+            <p class="font-display text-[clamp(40px,6vw,72px)] leading-none text-primary">{{ str_pad($expYears, 2, '0', STR_PAD_LEFT) }}</p>
+            <p class="eyebrow !tracking-[0.14em] text-muted-foreground mt-3">Years</p>
+        </div>
+    </div>
+</section>
+
+{{-- 8. BIO / ABOUT — 2 kolom --}}
+<section class="border-t border-line py-24 md:py-32" aria-labelledby="bio-heading">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 grid md:grid-cols-2 gap-12 items-center">
+        <div class="reveal-editorial">
+            <div class="aspect-[4/5] overflow-hidden rounded-2xl border border-line bg-card">
+                <img src="{{ asset('storage/avatar/' . $user->avatar) }}"
+                     alt="Foto {{ $cleanName }}"
+                     width="800" height="1000" loading="lazy"
+                     class="w-full h-full object-cover">
+            </div>
+        </div>
+        <div class="reveal-editorial">
+            <p class="eyebrow mb-4">About</p>
+            <h2 id="bio-heading" class="font-display text-[clamp(30px,4vw,48px)] leading-tight text-foreground mb-6">A bit about me</h2>
+            <div class="prose-editorial text-muted-foreground">
+                {!! \App\Support\HtmlSanitizer::clean($user->about) !!}
+            </div>
+            <a href="{{ route('public.about') }}" class="eyebrow hover:text-primary transition-colors flex items-center gap-1 mt-8">
+                More about me <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+{{-- 9. CTA / CONTACT BAND — full-bleed coral --}}
+<section class="bg-primary text-primary-foreground py-24 md:py-32" aria-labelledby="cta-heading">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6">
+        <p class="eyebrow !text-primary-foreground/80 mb-6">Get in touch</p>
+        <h2 id="cta-heading" class="font-display text-[clamp(36px,6vw,96px)] leading-[0.95] tracking-tight text-primary-foreground">
+            Let's build<br>something sharp.
+        </h2>
+        <div class="mt-12 flex flex-wrap items-center gap-6">
+            <a href="{{ route('public.contact') }}" class="btn-black !text-sm">
+                Start a project <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+            <a href="mailto:{{ $user->email }}" class="eyebrow !text-primary-foreground hover:underline">
+                {{ $user->email }}
+            </a>
+        </div>
+    </div>
+</section>
+
 @endsection

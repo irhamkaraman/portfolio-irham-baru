@@ -1,118 +1,126 @@
 <!DOCTYPE html>
-<html lang="id" data-theme="light">
+<html lang="id" data-design="editorial">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     @include('components.seo')
 
-    {{-- Fonts: Plus Jakarta Sans (headings+body) + JetBrains Mono (tag/stack/year) --}}
+    {{-- Editorial fonts: Syne (display) + Inter (body) + JetBrains Mono (meta) --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
     <link rel="shortcut icon" href="{{ asset('storage/favicon/' . ($user->favicon ?? '')) }}" type="image/x-icon">
 
     {{-- Vite built assets (Tailwind + app.js) --}}
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen antialiased" data-snow="on">
-    {{-- Ultra-thin snow accent (auto-off on reduced-motion via CSS) --}}
-    <div class="snow-layer" aria-hidden="true"></div>
+<body class="min-h-screen antialiased bg-canvas text-ink">
+    {{-- Coral cursor dot (desktop only) --}}
+    <div class="coral-cursor-dot" aria-hidden="true"></div>
 
     {{-- Skip link for a11y --}}
     <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-card focus:px-4 focus:py-2 focus:rounded-xl focus:border focus:border-line-strong">
         Lewati ke konten
     </a>
 
-    <header class="sticky top-0 z-40 bg-card/80 backdrop-blur-sm border-b border-line">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
+    {{-- Editorial navbar — 72px, transparent, dark blur on scroll. NO admin/login links. --}}
+    <header class="nav-editorial sticky top-0 z-40">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between h-[72px]">
             {{-- Brand --}}
-            <a href="{{ route('home') }}" class="flex items-center gap-2 font-bold text-ink">
-                <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-ice text-white">
-                    <i data-lucide="terminal" class="w-4 h-4"></i>
-                </span>
-                <span class="text-base tracking-tight">irham<span class="text-ice">.</span>dev</span>
+            <a href="{{ route('home') }}" class="font-display text-lg tracking-tight text-foreground">
+                irham<span class="text-primary">.</span>dev
             </a>
 
             {{-- Desktop nav --}}
-            <nav class="hidden md:flex items-center gap-1" aria-label="Navigasi utama">
+            <nav class="hidden md:flex items-center gap-8" aria-label="Navigasi utama">
                 @php
                     $nav = [
-                        ['label' => 'Home', 'route' => 'home'],
-                        ['label' => 'About', 'route' => 'public.about'],
                         ['label' => 'Projects', 'route' => 'public.projects'],
                         ['label' => 'Blog', 'route' => 'public.blog'],
-                        ['label' => 'Contact', 'route' => 'public.contact'],
+                        ['label' => 'About', 'route' => 'public.about'],
                     ];
                     $current = url()->current();
                 @endphp
                 @foreach ($nav as $item)
                     <a href="{{ route($item['route']) }}"
-                       class="px-3 py-2 text-sm font-medium rounded-lg transition-colors {{ $current === route($item['route']) ? 'text-ice bg-ice/10' : 'text-ink-soft hover:text-ink hover:bg-frost' }}">
+                       class="eyebrow !tracking-[0.18em] hover:text-primary transition-colors {{ $current === route($item['route']) ? 'text-primary' : 'text-muted-foreground' }}">
                         {{ $item['label'] }}
                     </a>
                 @endforeach
+                <a href="{{ route('public.contact') }}" class="btn-coral !py-2.5 !px-5 !text-sm">
+                    Contact
+                </a>
             </nav>
 
-            {{-- Right controls: theme toggle + mobile menu --}}
-            <div class="flex items-center gap-2">
-                <button type="button" onclick="toggleTheme()"
-                        class="p-2 rounded-lg border border-line text-ink-soft hover:text-ink hover:border-line-strong transition-colors"
-                        aria-label="Ganti tema terang/gelap">
-                    <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
-                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
-                </button>
-
-                <button type="button" onclick="toggleSnow()"
-                        class="p-2 rounded-lg border border-line text-ink-soft hover:text-ink hover:border-line-strong transition-colors"
-                        aria-label="Ganti efek salju">
-                    <i data-lucide="snowflake" class="w-4 h-4"></i>
-                </button>
-
-                {{-- Mobile hamburger --}}
-                <button type="button" class="md:hidden p-2 rounded-lg border border-line text-ink"
-                        x-data @click="$refs.mobileNav.classList.toggle('hidden')"
+            {{-- Mobile: Contact pill + menu button --}}
+            <div class="flex md:hidden items-center gap-3">
+                <a href="{{ route('public.contact') }}" class="btn-coral !py-2 !px-4 !text-xs">Contact</a>
+                <button type="button" class="text-foreground p-2" x-data @click="$refs.mobileMenu.classList.toggle('hidden')"
                         aria-label="Buka menu navigasi">
-                    <i data-lucide="menu" class="w-5 h-5"></i>
+                    <i data-lucide="menu" class="w-6 h-6"></i>
                 </button>
             </div>
         </div>
-
-        {{-- Mobile nav dropdown --}}
-        <nav class="md:hidden hidden border-t border-line bg-card px-4 py-3" x-ref="mobileNav" aria-label="Navigasi mobile">
-            <div class="flex flex-col gap-1">
-                @foreach ($nav as $item)
-                    <a href="{{ route($item['route']) }}"
-                       class="px-3 py-2 text-sm font-medium rounded-lg {{ $current === route($item['route']) ? 'text-ice bg-ice/10' : 'text-ink-soft hover:text-ink hover:bg-frost' }}">
-                        {{ $item['label'] }}
-                    </a>
-                @endforeach
-            </div>
-        </nav>
     </header>
 
-    <main id="main" class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+    {{-- Mobile menu overlay — fullscreen black --}}
+    <div class="mobile-menu-overlay hidden" x-ref="mobileMenu" x-data>
+        <div class="flex items-center justify-between mb-10">
+            <span class="font-display text-lg text-foreground">irham<span class="text-primary">.</span>dev</span>
+            <button type="button" class="text-foreground p-2" @click="$refs.mobileMenu.classList.add('hidden')"
+                    aria-label="Tutup menu navigasi">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+        </div>
+        <nav class="flex flex-col gap-8" aria-label="Navigasi mobile">
+            @foreach ($nav as $item)
+                <a href="{{ route($item['route']) }}"
+                   class="font-display text-4xl text-foreground hover:text-primary transition-colors"
+                   @click="$refs.mobileMenu.classList.add('hidden')">
+                    {{ $item['label'] }}
+                </a>
+            @endforeach
+            <a href="{{ route('public.contact') }}" class="font-display text-4xl text-primary" @click="$refs.mobileMenu.classList.add('hidden')">
+                Contact
+            </a>
+        </nav>
+    </div>
+
+    <main id="main" class="bg-canvas">
         @yield('content')
     </main>
 
-    <footer class="border-t border-line mt-16">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10">
-            <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                <div>
-                    <p class="text-sm font-semibold text-ink">Lazuardi Irham Karaman</p>
-                    <p class="text-sm text-ink-soft">Web developer — Laravel, PHP, JavaScript</p>
-                </div>
-                <nav class="flex items-center gap-4 text-sm text-ink-soft" aria-label="Navigasi footer">
-                    <a href="{{ route('home') }}" class="hover:text-ice transition-colors">Home</a>
-                    <a href="{{ route('public.projects') }}" class="hover:text-ice transition-colors">Projects</a>
-                    <a href="{{ route('public.blog') }}" class="hover:text-ice transition-colors">Blog</a>
-                    <a href="{{ route('public.contact') }}" class="hover:text-ice transition-colors">Contact</a>
-                </nav>
-            </div>
-            <p class="mt-6 text-xs font-mono text-ink-soft">
-                © {{ date('Y') }} Lazuardi Irham Karaman · Dibangun dengan Laravel + Tailwind · Arctic Bento Grid
+    {{-- Editorial footer — near-black, single row --}}
+    <footer class="bg-canvas border-t border-line">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 py-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+            <p class="font-display text-sm tracking-tight text-foreground">
+                {{ \App\Support\NameCleaner::clean($user->name) }}
             </p>
+            <nav class="flex items-center gap-6" aria-label="Navigasi sosial">
+                @if ($user->email)
+                    <a href="mailto:{{ $user->email }}" class="eyebrow !tracking-[0.14em] hover:text-primary transition-colors" title="Email">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                    </a>
+                @endif
+                @if ($user->github)
+                    <a href="{{ $user->github }}" target="_blank" rel="noopener noreferrer" class="eyebrow !tracking-[0.14em] hover:text-primary transition-colors" title="GitHub">
+                        <i data-lucide="github" class="w-4 h-4"></i>
+                    </a>
+                @endif
+                @if ($user->linkedin)
+                    <a href="{{ $user->linkedin }}" target="_blank" rel="noopener noreferrer" class="eyebrow !tracking-[0.14em] hover:text-primary transition-colors" title="LinkedIn">
+                        <i data-lucide="linkedin" class="w-4 h-4"></i>
+                    </a>
+                @endif
+                @if ($user->instagram)
+                    <a href="{{ $user->instagram }}" target="_blank" rel="noopener noreferrer" class="eyebrow !tracking-[0.14em] hover:text-primary transition-colors" title="Instagram">
+                        <i data-lucide="instagram" class="w-4 h-4"></i>
+                    </a>
+                @endif
+            </nav>
+            <p class="eyebrow !tracking-[0.14em] text-muted-foreground">© {{ date('Y') }}</p>
         </div>
     </footer>
 

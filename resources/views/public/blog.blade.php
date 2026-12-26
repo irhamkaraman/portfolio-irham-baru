@@ -7,37 +7,32 @@
 @endphp
 
 @section('content')
-<nav class="text-sm text-ink-soft mb-6 font-mono" aria-label="Breadcrumb">
-    <a href="{{ route('home') }}" class="hover:text-ice">Home</a> <span class="mx-1">/</span>
-    <span class="text-ink">Blog</span>
-</nav>
+{{-- Blog header --}}
+<section class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 md:pt-28 pb-16">
+    <p class="eyebrow mb-4">Journal</p>
+    <h1 class="font-display text-[clamp(40px,6vw,88px)] leading-[0.95] text-foreground">Blog</h1>
+    <p class="text-muted-foreground mt-6 max-w-xl text-lg">Artikel &amp; tulisan seputar pengembangan web.</p>
+</section>
 
-<header class="mb-8">
-    <h1 class="text-3xl font-bold text-ink">Blog</h1>
-    <p class="text-ink-soft mt-2">Artikel &amp; tulisan seputar pengembangan web.</p>
-</header>
-
-<div class="bento-grid">
-    @forelse ($blogs as $post)
-        <a href="{{ route('public.blog-post', $post) }}" class="bento-card overflow-hidden md:col-span-6 reveal group">
-            <div class="aspect-[3/2] overflow-hidden bg-frost">
-                <img src="{{ asset('storage/blogs/' . $post->image) }}"
-                     alt="{{ $post->title }}"
-                     width="400" height="267" loading="lazy"
-                     class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300">
-            </div>
-            <div class="p-5">
-                <p class="font-mono text-xs text-ink-soft mb-1">
-                    {{ \Carbon\Carbon::parse($post->published_at)->translatedFormat('d M Y') }}
-                </p>
-                <h2 class="font-semibold text-ink group-hover:text-ice transition-colors text-lg">{{ $post->title }}</h2>
-                <p class="text-sm text-ink-soft mt-1.5 line-clamp-2">{{ $post->description }}</p>
-            </div>
-        </a>
-    @empty
-        <div class="bento-card p-8 md:col-span-12 text-center text-ink-soft">
-            Belum ada artikel.
-        </div>
-    @endforelse
-</div>
+{{-- Blog list — editorial minimal --}}
+<section class="max-w-6xl mx-auto px-4 sm:px-6 pb-24 md:pb-32">
+    <div class="space-y-0">
+        @forelse ($blogs as $post)
+            <a href="{{ route('public.blog-post', $post) }}" class="row-link group flex flex-col md:flex-row md:items-center justify-between gap-4 border-t border-line py-8 reveal-editorial">
+                <div class="row-text transition-transform">
+                    <h2 class="font-display text-xl md:text-2xl text-foreground group-hover:text-primary transition-colors">{{ $post->title }}</h2>
+                    <p class="text-muted-foreground mt-2 line-clamp-2 max-w-2xl">{{ $post->description }}</p>
+                </div>
+                <div class="flex items-center gap-6 shrink-0">
+                    <span class="eyebrow !tracking-[0.14em] text-muted-foreground">
+                        {{ \Carbon\Carbon::parse($post->published_at)->translatedFormat('d M Y') }}
+                    </span>
+                    <i data-lucide="arrow-up-right" class="row-arrow w-5 h-5 text-primary"></i>
+                </div>
+            </a>
+        @empty
+            <p class="text-muted-foreground border-t border-line pt-8">Belum ada artikel.</p>
+        @endforelse
+    </div>
+</section>
 @endsection

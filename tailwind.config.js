@@ -26,6 +26,9 @@ export default {
             fontFamily: {
                 sans: ['"Plus Jakarta Sans"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
                 mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace'],
+                // Editorial redesign — Near-Black + Electric Coral
+                syne: ['"Syne"', 'sans-serif'],
+                inter: ['"Inter"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
             },
             borderRadius: {
                 '2xl': '1rem',

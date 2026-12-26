@@ -7,38 +7,39 @@
 @endphp
 
 @section('content')
-<nav class="text-sm text-ink-soft mb-6 font-mono" aria-label="Breadcrumb">
-    <a href="{{ route('home') }}" class="hover:text-ice">Home</a> <span class="mx-1">/</span>
-    <a href="{{ route('public.blog') }}" class="hover:text-ice">Blog</a> <span class="mx-1">/</span>
-    <span class="text-ink">{{ $post->title }}</span>
-</nav>
+<article class="max-w-3xl mx-auto px-4 sm:px-6 pt-20 md:pt-28 pb-24 md:pb-32">
+    {{-- Breadcrumb --}}
+    <nav class="eyebrow !tracking-[0.14em] text-muted-foreground mb-10" aria-label="Breadcrumb">
+        <a href="{{ route('home') }}" class="hover:text-primary">Home</a>
+        <span class="mx-2">/</span>
+        <a href="{{ route('public.blog') }}" class="hover:text-primary">Blog</a>
+        <span class="mx-2">/</span>
+        <span class="text-primary">{{ \Illuminate\Support\Str::limit($post->title, 30) }}</span>
+    </nav>
 
-<article class="max-w-3xl mx-auto">
-    <header class="mb-8">
-        <p class="font-mono text-xs text-ink-soft mb-2">
+    <header class="mb-12">
+        <p class="eyebrow !tracking-[0.14em] text-muted-foreground mb-5">
             {{ \Carbon\Carbon::parse($post->published_at)->translatedFormat('d F Y') }}
         </p>
-        <h1 class="text-3xl font-bold text-ink">{{ $post->title }}</h1>
-        <p class="text-ink-soft mt-3 text-lg leading-relaxed">{{ $post->description }}</p>
+        <h1 class="font-display text-[clamp(30px,5vw,56px)] leading-[1.05] text-foreground">{{ $post->title }}</h1>
+        <p class="text-muted-foreground mt-6 text-lg leading-relaxed">{{ $post->description }}</p>
     </header>
 
-    <div class="bento-card overflow-hidden mb-8">
-        <div class="aspect-[3/2] bg-frost">
-            <img src="{{ asset('storage/blogs/' . $post->image) }}"
-                 alt="{{ $post->title }}"
-                 width="800" height="533"
-                 class="w-full h-full object-cover">
-        </div>
+    <div class="aspect-[3/2] overflow-hidden rounded-2xl border border-line bg-card mb-14">
+        <img src="{{ asset('storage/blogs/' . $post->image) }}"
+             alt="{{ $post->title }}"
+             width="1200" height="800"
+             class="w-full h-full object-cover">
     </div>
 
     {{-- Rich text content — SAFELY sanitized via HtmlSanitizer::clean --}}
-    <div class="prose prose-slate max-w-none text-ink leading-relaxed space-y-4">
+    <div class="prose-editorial text-foreground">
         {!! \App\Support\HtmlSanitizer::clean($post->content) !!}
     </div>
 
-    <div class="mt-10 border-t border-line pt-6">
-        <a href="{{ route('public.blog') }}" class="btn btn-secondary">
-            <i data-lucide="arrow-left" class="w-4 h-4"></i> Semua Artikel
+    <div class="mt-16 border-t border-line pt-10">
+        <a href="{{ route('public.blog') }}" class="btn-black">
+            <i data-lucide="arrow-left" class="w-4 h-4"></i> All Articles
         </a>
     </div>
 </article>

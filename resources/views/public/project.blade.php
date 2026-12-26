@@ -8,42 +8,43 @@
 @endphp
 
 @section('content')
-<nav class="text-sm text-ink-soft mb-6 font-mono" aria-label="Breadcrumb">
-    <a href="{{ route('home') }}" class="hover:text-ice">Home</a> <span class="mx-1">/</span>
-    <a href="{{ route('public.projects') }}" class="hover:text-ice">Proyek</a> <span class="mx-1">/</span>
-    <span class="text-ink">{{ $portfolio->title }}</span>
-</nav>
+<article class="max-w-4xl mx-auto px-4 sm:px-6 pt-20 md:pt-28 pb-24 md:pb-32">
+    {{-- Breadcrumb --}}
+    <nav class="eyebrow !tracking-[0.14em] text-muted-foreground mb-10" aria-label="Breadcrumb">
+        <a href="{{ route('home') }}" class="hover:text-primary">Home</a>
+        <span class="mx-2">/</span>
+        <a href="{{ route('public.projects') }}" class="hover:text-primary">Projects</a>
+        <span class="mx-2">/</span>
+        <span class="text-primary">{{ $portfolio->title }}</span>
+    </nav>
 
-<article class="max-w-3xl mx-auto">
-    <header class="mb-8">
-        <span class="tag tag--accent mb-4 inline-block">{{ $categoryName }}</span>
-        <h1 class="text-3xl font-bold text-ink">{{ $portfolio->title }}</h1>
+    <header class="mb-12">
+        <p class="eyebrow mb-5">{{ $categoryName }}</p>
+        <h1 class="font-display text-[clamp(36px,6vw,80px)] leading-[0.95] text-foreground">{{ $portfolio->title }}</h1>
     </header>
 
-    <div class="bento-card overflow-hidden mb-8">
-        <div class="aspect-[4/3] bg-frost">
-            <img src="{{ asset('storage/portfolio/' . $portfolio->image) }}"
-                 alt="{{ $portfolio->title }}"
-                 width="800" height="600"
-                 class="w-full h-full object-cover">
-        </div>
+    <div class="aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-card mb-12">
+        <img src="{{ asset('storage/portfolio/' . $portfolio->image) }}"
+             alt="{{ $portfolio->title }}"
+             width="1200" height="900"
+             class="w-full h-full object-cover">
     </div>
 
-    <div class="bento-card p-6">
-        <p class="section-label mb-2">Deskripsi Proyek</p>
-        <p class="text-ink-soft leading-relaxed">
-            Proyek ini dikategorikan sebagai <span class="font-medium text-ink">{{ $categoryName }}</span>.
+    <div class="border-t border-line pt-10">
+        <p class="eyebrow mb-4">Project overview</p>
+        <p class="text-foreground leading-relaxed text-lg">
+            Proyek ini dikategorikan sebagai <span class="text-primary font-medium">{{ $categoryName }}</span>.
             Lihat detail proyek pada tautan di bawah.
         </p>
     </div>
 
     @if ($portfolio->url)
-        <div class="mt-8 flex flex-wrap gap-3">
-            <a href="{{ $portfolio->url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-                <i data-lucide="external-link" class="w-4 h-4"></i> Kunjungi Proyek
+        <div class="mt-12 flex flex-wrap gap-4">
+            <a href="{{ $portfolio->url }}" target="_blank" rel="noopener noreferrer" class="btn-coral">
+                <i data-lucide="external-link" class="w-4 h-4"></i> Visit Project
             </a>
-            <a href="{{ route('public.projects') }}" class="btn btn-secondary">
-                <i data-lucide="arrow-left" class="w-4 h-4"></i> Kembali
+            <a href="{{ route('public.projects') }}" class="btn-black">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
             </a>
         </div>
     @endif
