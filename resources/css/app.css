@@ -420,12 +420,17 @@ body[data-snow="off"] .snow-layer {
     color: var(--primary);
 }
 
-/* Editorial hero name — Syne 800, huge, tight */
+/* Editorial hero name — Syne 800, huge, tight
+   LAZUARDI (nameFirst, 8 glyphs) measures 8.386 em in Syne 800 with
+   letter-spacing -0.04em. Hero content width = max-w-6xl (1152px), so:
+     max font-size = 1152 / 8.386 ≈ 137px → 133px (3% hinting margin).
+   Below 1200px viewport the content width = viewport - 48px (px-6), so
+   font ≈ 10.6vw keeps all 8 letters inside. */
 [data-design="editorial"] .hero-name {
     font-family: "Syne", "Inter", sans-serif;
     font-weight: 800;
     text-transform: uppercase;
-    font-size: clamp(54px, 14vw, 240px);
+    font-size: clamp(40px, 10.6vw, 133px);
     line-height: 0.82;
     letter-spacing: -0.04em;
     color: var(--foreground);

@@ -34,9 +34,7 @@
                  alt="Potret {{ $cleanName }}"
                  width="800" height="1001"
                  fetchpriority="high"
-                 class="reveal-portrait hero-portrait w-[min(72vw,520px)] md:w-[min(40vw,540px)] object-top object-contain select-none"
-                 style="mask-image: radial-gradient(ellipse 72% 78% at 50% 45%, #000 58%, transparent 92%);
-                        -webkit-mask-image: radial-gradient(ellipse 72% 78% at 50% 45%, #000 58%, transparent 92%);">
+                 class="reveal-portrait hero-portrait w-[min(72vw,520px)] md:w-[min(40vw,540px)] max-h-[60svh] object-top object-contain select-none">
         </div>
 
         {{-- Name second line — in front of portrait (z-20) --}}
