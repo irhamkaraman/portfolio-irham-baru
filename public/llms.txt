@@ -1,0 +1,44 @@
+# Lazuardi Irham Karaman
+
+> Web developer. Membangun aplikasi web dengan Laravel, PHP, dan JavaScript.
+
+## Profil
+
+- **Nama:** Lazuardi Irham Karaman
+- **Peran:** Web Developer
+- **Lokasi:** Indonesia (detail lengkap di halaman Kontak)
+- **Fokus:** Pengembangan web, pemrograman, analisis sistem
+
+## Keahlian Utama
+
+- Laravel
+- PHP
+- JavaScript
+- MySQL
+- HTML & CSS
+- Desain antarmuka (UI) responsif
+
+## Teknologi yang Digunakan
+
+- Laravel 10
+- PHP 8.3
+- MySQL
+- Vite + Tailwind CSS
+- Alpine.js
+- Bootstrap
+
+## Proyek & Blog
+
+Katalog proyek dan artikel tersedia di halaman publik. Lihat halaman Proyek untuk studi kasus dan halaman Blog untuk tulisan seputar web development.
+
+## Tautan Publik
+
+- Beranda: https://irhamkaraman.my.id/
+- Tentang: https://irhamkaraman.my.id/about
+- Proyek: https://irhamkaraman.my.id/projects
+- Blog: https://irhamkaraman.my.id/blog
+- Kontak: https://irhamkaraman.my.id/contact
+
+## Kebijakan
+
+Situs ini adalah portofolio pribadi. Tidak ada area admin atau autentikasi yang diindeks untuk publik. Data pribadi tidak dipublikasikan di halaman ini.

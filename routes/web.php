@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\PortfolioController;
+use App\Http\Controllers\PublicController;
 use App\Http\Controllers\ResumeController;
 use Illuminate\Support\Facades\Route;
 
@@ -33,13 +34,46 @@ Route::get('/storage-link', function () {
     }
 })->name('storage-link');
 
-Route::get('/', [Controller::class, 'index'])->name('home');
+Route::get('/', [PublicController::class, 'home'])->name('home');
+Route::get('/about', [PublicController::class, 'about'])->name('public.about');
+Route::get('/projects', [PublicController::class, 'projects'])->name('public.projects');
+Route::get('/projects/{portfolio}', [PublicController::class, 'project'])->name('public.project');
+Route::get('/blog', [PublicController::class, 'blog'])->name('public.blog');
+Route::get('/blog/{blog}', [PublicController::class, 'blogPost'])->name('public.blog-post');
+Route::get('/contact', [PublicController::class, 'contact'])->name('public.contact');
+
+Route::get('/sitemap.xml', function () {
+    $urls = [
+        ['loc' => route('home'), 'lastmod' => now()->toDateString()],
+        ['loc' => route('public.about'), 'lastmod' => now()->toDateString()],
+        ['loc' => route('public.projects'), 'lastmod' => now()->toDateString()],
+        ['loc' => route('public.blog'), 'lastmod' => now()->toDateString()],
+        ['loc' => route('public.contact'), 'lastmod' => now()->toDateString()],
+    ];
+
+    foreach (\App\Models\Portfolio::all() as $p) {
+        $urls[] = ['loc' => route('public.project', $p), 'lastmod' => $p->updated_at->toDateString()];
+    }
+    foreach (\App\Models\Blog::all() as $b) {
+        $urls[] = ['loc' => route('public.blog-post', $b), 'lastmod' => $b->updated_at->toDateString()];
+    }
+
+    return response()
+        ->view('sitemap', ['urls' => $urls])
+        ->header('Content-Type', 'application/xml');
+})->name('sitemap');
+
 Route::get('auth', [LoginController::class, 'auth'])->name('login');
 Route::post('auth/login', [LoginController::class, 'login'])->name('login.submit')->middleware('throttle:5,1');
 Route::get('logout', [LoginController::class, 'logout'])->name('logout');
 Route::post('/store', [ContactController::class, 'store'])->name('contact.store')->middleware('throttle:10,1');
 
-Route::group(['middleware' => 'auth'], function () {
+// Admin dashboard — prefix configurable via env ADMIN_PATH (default /admin).
+// Dipindah dari /about,/resume,/portfolio,/blog,/contact agar TIDAK bentrok
+// dengan halaman publik multi-page (/, /about, /projects, /blog, /contact).
+$adminPath = rtrim(env('ADMIN_PATH', '/admin'), '/');
+
+Route::group(['middleware' => 'auth', 'prefix' => $adminPath], function () {
 
     Route::prefix('dashboard')->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
