@@ -57,32 +57,32 @@
             {{-- Mobile: Contact pill + menu button --}}
             <div class="flex md:hidden items-center gap-3">
                 <a href="{{ route('public.contact') }}" class="btn-coral !py-2 !px-4 !text-xs">Contact</a>
-                <button type="button" class="text-foreground p-2" x-data @click="$refs.mobileMenu.classList.toggle('hidden')"
-                        aria-label="Buka menu navigasi">
+                <button type="button" class="text-foreground p-2" data-menu-toggle
+                        aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="mobileMenu">
                     <i data-lucide="menu" class="w-6 h-6"></i>
                 </button>
             </div>
         </div>
     </header>
 
-    {{-- Mobile menu overlay — fullscreen black --}}
-    <div class="mobile-menu-overlay hidden" x-ref="mobileMenu" x-data>
+    {{-- Mobile menu overlay — fullscreen black. Hidden by default via CSS
+         (.mobile-menu-overlay display:none; shown with .is-open).
+         Vanilla JS toggles it — CSP-safe, no Alpine dependency. --}}
+    <div class="mobile-menu-overlay" id="mobileMenu" role="dialog" aria-modal="true" aria-label="Menu navigasi">
         <div class="flex items-center justify-between mb-10">
             <span class="font-display text-lg text-foreground">irham<span class="text-primary">.</span>dev</span>
-            <button type="button" class="text-foreground p-2" @click="$refs.mobileMenu.classList.add('hidden')"
+            <button type="button" class="text-foreground p-2" data-menu-close
                     aria-label="Tutup menu navigasi">
                 <i data-lucide="x" class="w-6 h-6"></i>
             </button>
         </div>
         <nav class="flex flex-col gap-8" aria-label="Navigasi mobile">
             @foreach ($nav as $item)
-                <a href="{{ route($item['route']) }}"
-                   class="font-display text-4xl text-foreground hover:text-primary transition-colors"
-                   @click="$refs.mobileMenu.classList.add('hidden')">
+                <a href="{{ route($item['route']) }}" class="font-display text-4xl text-foreground hover:text-primary transition-colors" data-menu-close>
                     {{ $item['label'] }}
                 </a>
             @endforeach
-            <a href="{{ route('public.contact') }}" class="font-display text-4xl text-primary" @click="$refs.mobileMenu.classList.add('hidden')">
+            <a href="{{ route('public.contact') }}" class="font-display text-4xl text-primary" data-menu-close>
                 Contact
             </a>
         </nav>

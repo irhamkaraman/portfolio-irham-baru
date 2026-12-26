@@ -281,3 +281,43 @@ const isEditorial = () => document.documentElement.getAttribute('data-design') =
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 })();
+
+/* --- Editorial mobile menu — vanilla JS (CSP-safe, no eval, no Alpine).
+       Overlay is display:none by default; only .is-open shows it.
+       Desktop always hidden via CSS media query (min-width:768px). --- */
+(function initEditorialMenu() {
+    if (!isEditorial()) return;
+    const overlay = document.getElementById('mobileMenu');
+    const toggleBtn = document.querySelector('[data-menu-toggle]');
+    if (!overlay || !toggleBtn) return;
+
+    const openMenu = () => {
+        overlay.classList.add('is-open');
+        document.body.style.overflow = 'hidden'; // lock scroll
+        toggleBtn.setAttribute('aria-expanded', 'true');
+    };
+    const closeMenu = () => {
+        overlay.classList.remove('is-open');
+        document.body.style.overflow = '';
+        toggleBtn.setAttribute('aria-expanded', 'false');
+    };
+
+    toggleBtn.addEventListener('click', () => {
+        overlay.classList.contains('is-open') ? closeMenu() : openMenu();
+    });
+
+    // Close on any [data-menu-close] (× button, nav links)
+    overlay.querySelectorAll('[data-menu-close]').forEach((el) => {
+        el.addEventListener('click', closeMenu);
+    });
+
+    // Close on Escape
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeMenu();
+    });
+
+    // Close when resizing to desktop (>=768px)
+    window.addEventListener('resize', () => {
+        if (window.innerWidth >= 768) closeMenu();
+    });
+})();
