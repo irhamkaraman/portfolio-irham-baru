@@ -1,1 +1,100 @@
 import './bootstrap';
+
+// Alpine.js — interaction: mobile menu, filter, modal, theme toggle, toast
+import Alpine from 'alpinejs';
+window.Alpine = Alpine;
+Alpine.start();
+
+// Lucide icons — replace <i data-lucide="..."> with inline SVG
+import { createIcons, icons } from 'lucide';
+window.lucideIcons = { createIcons, icons };
+
+// Cropper.js — client-side image cropper by ratio
+import Cropper from 'cropperjs';
+import 'cropperjs/dist/cropper.css';
+window.Cropper = Cropper;
+
+/* ============================================================
+   THEME TOGGLE — Polar Night (dark) / Arctic Mist (light)
+   ============================================================ */
+function applyTheme(theme) {
+    const root = document.documentElement;
+    root.setAttribute('data-theme', theme);
+    localStorage.setItem('theme', theme);
+}
+window.toggleTheme = function () {
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+};
+(function initTheme() {
+    const stored = localStorage.getItem('theme');
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    applyTheme(stored || (prefersDark ? 'dark' : 'light'));
+})();
+
+/* ============================================================
+   SCROLL REVEAL — subtle; honors prefers-reduced-motion via CSS
+   ============================================================ */
+(function initReveal() {
+    const els = document.querySelectorAll('.reveal');
+    if (!els.length) return;
+    if (!('IntersectionObserver' in window)) {
+        els.forEach((el) => el.classList.add('is-visible'));
+        return;
+    }
+    const io = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    io.unobserve(entry.target);
+                }
+            });
+        },
+        { threshold: 0.12 }
+    );
+    els.forEach((el) => io.observe(el));
+})();
+
+/* ============================================================
+   SNOW ACCENT — ultra-thin, auto-off reduced-motion, toggleable
+   ============================================================ */
+(function initSnow() {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduce) return;
+    const layer = document.querySelector('.snow-layer');
+    if (!layer) return;
+    const count = Math.min(28, Math.floor(window.innerWidth / 55));
+    for (let i = 0; i < count; i++) {
+        const flake = document.createElement('span');
+        flake.className = 'flake';
+        const size = Math.random() * 3 + 1.5; // 1.5–4.5px — tiny, non-intrusive
+        flake.style.width = `${size}px`;
+        flake.style.height = `${size}px`;
+        flake.style.left = `${Math.random() * 100}%`;
+        flake.style.animationDuration = `${Math.random() * 14 + 10}s`; // 10–24s slow
+        flake.style.animationDelay = `${Math.random() * 12}s`;
+        layer.appendChild(flake);
+    }
+})();
+window.toggleSnow = function () {
+    document.body.dataset.snow =
+        document.body.dataset.snow === 'off' ? 'on' : 'off';
+};
+
+/* ============================================================
+   LUCIDE — mount after DOM ready (called per-page after render)
+   ============================================================ */
+function mountIcons() {
+    if (window.lucideIcons) {
+        window.lucideIcons.createIcons({
+            icons: window.lucideIcons.icons,
+        });
+    }
+}
+window.mountIcons = mountIcons;
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mountIcons);
+} else {
+    mountIcons();
+}
