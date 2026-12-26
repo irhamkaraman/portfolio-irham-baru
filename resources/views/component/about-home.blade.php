@@ -39,7 +39,7 @@
             <li class="testimonials-item">
                 <div class="content-card" data-testimonials-item>
                     <figure class="testimonials-avatar-box">
-                        <img src="{{ asset('storage/teams/' . $team->avatar) }}" alt="{{ $team->name }}" width="60" style="object-fit: cover; border-radius: 20%;" data-testimonials-avatar />
+                        <img src="{{ asset('storage/teams/' . $team->avatar) }}" alt="Foto {{ $team->name }}" width="60" style="object-fit: cover; border-radius: 20%;" data-testimonials-avatar />
                     </figure>
 
                     <h4 class="h4 testimonials-item-title" data-testimonials-title>
@@ -102,8 +102,8 @@
         <ul class="clients-list has-scrollbar">
             @foreach ( $technologies as $technology )
             <li class="clients-item">
-                <a href="{{ $technology->url }}" target="_blank">
-                    <img src="{{ asset('storage/technologies/'.$technology->image) }}" alt="client logo" />
+                <a href="{{ $technology->url }}" target="_blank" rel="noopener">
+                    <img src="{{ asset('storage/technologies/'.$technology->image) }}" alt="Logo teknologi" loading="lazy" />
                 </a>
             </li>
             @endforeach

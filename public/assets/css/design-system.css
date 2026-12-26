@@ -425,6 +425,11 @@ article.active {
   box-shadow: var(--shadow-md);
 }
 
+/* Netralkan trik "gradient border" template lama (style.css .service-item::before
+   menggambar interior gelap --bg-gradient-jet di atas background kartu).
+   Kartu kini memakai border nyata 1px + background --color-bg-soft. */
+.service-item::before { content: none; }
+
 .service-icon-box { flex-shrink: 0; margin-top: 2px; }
 .service-icon-box img { width: 40px; height: 40px; object-fit: contain; }
 .service-item-title { margin-bottom: var(--space-1); }
@@ -785,6 +790,53 @@ textarea.form-input {
 .form-btn:hover:not(:disabled) { background: var(--color-primary-dark); }
 .form-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
+/* Netralkan trik "gradient border" template lama (style.css .form-btn::before
+   menggambar interior gelap di atas background tombol). */
+.form-btn::before { content: none; }
+
+/* ---- FORM: label & field wrapper (aksesibilitas) ---- */
+.form-field { margin-bottom: var(--space-4); }
+.input-wrapper .form-field { margin-bottom: 0; }
+
+.form-label {
+  display: block;
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-semibold);
+  color: var(--color-text);
+  margin-bottom: var(--space-1);
+}
+
+/* ---- FORM: alert (success / error / rate-limit) ---- */
+.form-alert {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  margin-bottom: var(--space-4);
+  border: 1px solid transparent;
+}
+
+.form-alert ion-icon { font-size: 1.25rem; flex-shrink: 0; margin-top: 1px; }
+
+.form-alert--success {
+  background: color-mix(in srgb, var(--color-accent) 12%, var(--color-surface));
+  color: var(--color-accent-dark);
+  border-color: color-mix(in srgb, var(--color-accent) 35%, var(--color-border));
+}
+
+.form-alert--error {
+  background: color-mix(in srgb, var(--color-danger) 10%, var(--color-surface));
+  color: var(--color-danger);
+  border-color: color-mix(in srgb, var(--color-danger) 30%, var(--color-border));
+}
+
+.form-alert-list { margin: 0; padding-left: var(--space-4); }
+.form-alert-list li { list-style: disc; margin-bottom: var(--space-1); }
+.form-alert-list li:last-child { margin-bottom: 0; }
+
 /* ---- FOOTER ---- */
 .content-footer {
   text-align: center;
@@ -853,6 +905,9 @@ textarea.form-input {
 }
 
 .modal-body { margin-bottom: var(--space-4); color: var(--color-text); }
+.modal-body :is(p, div) { margin-bottom: var(--space-3); }
+.modal-body :is(p, div):last-child { margin-bottom: 0; }
+.blog-modal-desc { color: var(--color-text-muted); font-size: var(--fs-sm); }
 .modal-footer { display: flex; justify-content: flex-end; gap: var(--space-2); }
 
 .btn {
@@ -928,6 +983,10 @@ textarea.form-input {
   padding: var(--space-4);
   height: 100%;
 }
+
+/* Netralkan trik "gradient border" template lama (style.css .content-card::before
+   menggambar interior gelap --bg-gradient-jet di atas background kartu). */
+.content-card::before { content: none; }
 
 .testimonials-avatar-box img {
   width: 60px;

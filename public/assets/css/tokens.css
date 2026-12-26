@@ -13,6 +13,10 @@
   --color-accent: #f59e0b;         /* amber-500 (highlight/badge) */
   --color-accent-dark: #d97706;    /* amber-600 */
 
+  /* ---- State / Status ---- */
+  --color-danger: #dc2626;         /* red-600 (error) */
+  --color-success: #16a34a;        /* green-600 (sukses) */
+
   /* ---- Netral (Light theme default) ---- */
   --color-bg: #ffffff;
   --color-bg-soft: #f8f9fa;
@@ -86,6 +90,10 @@
   --color-on-primary: #1a0a00;     /* teks gelap di atas primary (AA di dark) */
   --color-accent: #fbbf24;         /* amber-400 */
   --color-accent-dark: #f59e0b;    /* amber-500 */
+
+  /* ---- State / Status (dark) ---- */
+  --color-danger: #f87171;         /* red-400 (lebih terang di dark) */
+  --color-success: #4ade80;        /* green-400 */
 
   --color-bg: #111827;             /* gray-900 */
   --color-bg-soft: #1f2937;        /* gray-800 */
