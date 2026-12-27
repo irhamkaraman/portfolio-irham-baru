@@ -623,6 +623,46 @@ document.addEventListener('input', (e) => {
     if (label) label.innerText = input.value + '%';
 });
 
+/* ============================================================
+   AUTO-SLUG — generate kebab-case lowercase dari judul (CSP-safe).
+   Berjalan hanya saat field slug hadir ([data-slug-field]).
+   - Tidak menimpa slug bila admin sudah mengetik manual.
+   - Hanya mengisi otomatis saat field slug masih kosong.
+   ============================================================ */
+(function initAutoSlug() {
+    document.querySelectorAll('[data-slug-field]').forEach((wrap) => {
+        const slugInput = wrap.querySelector('[data-slug-target]');
+        const sourceSel = wrap.dataset.slugSource;
+        if (!slugInput || !sourceSel) return;
+        const sourceInput = document.querySelector(sourceSel);
+        if (!sourceInput) return;
+
+        function toSlug(str) {
+            return String(str)
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9\s-]/g, '') // buang karakter selain huruf/angka/spasi/dash
+                .replace(/[\s_]+/g, '-')     // spasi & underscore -> dash
+                .replace(/-+/g, '-')         // dash ganda -> satu
+                .replace(/^-+|-+$/g, '');    // buang dash ujung
+        }
+
+        // Isi otomatis hanya saat slug masih kosong / masih hasil auto-generate.
+        // Tandai via data-slug-auto = '1' saat diisi otomatis.
+        sourceInput.addEventListener('input', () => {
+            if (slugInput.dataset.slugAuto !== '1' && slugInput.value.trim() !== '') return;
+            const slug = toSlug(sourceInput.value);
+            slugInput.value = slug;
+            slugInput.dataset.slugAuto = slug ? '1' : '';
+        });
+
+        // Bila admin mengetik manual, berhenti auto-generate.
+        slugInput.addEventListener('input', () => {
+            slugInput.dataset.slugAuto = '';
+        });
+    });
+})();
+
 // Admin sidebar (mobile) — menggantikan Alpine x-data/@click (CSP-safe, no eval).
 // Toggle membuka/menutup sidebar; tombol close & klik di luar menutupnya.
 (function initAdminSidebar() {

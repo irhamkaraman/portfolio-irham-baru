@@ -5,9 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Portfolio;
 use App\Models\User;
-use Carbon\Carbon;
+use App\Support\ImageOptimizer;
 use Illuminate\Support\Str;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class PortfolioController extends Controller
@@ -32,7 +33,7 @@ class PortfolioController extends Controller
 
             $request->validate([
                 'title' => 'required|string|max:255',
-                'image' => 'required|image|mimes:png,jpg,jpeg|max:2048|dimensions:ratio=4/3',
+                'image' => 'required|image|mimes:jpg,jpeg,png,webp|max:5120|dimensions:ratio=4/3',
                 'category' => 'required|exists:categories,id',
                 'url' => 'required|url|max:255',
             ]);
@@ -43,8 +44,10 @@ class PortfolioController extends Controller
             $portfolio->category_id = $request->category;
 
             if ($request->hasFile('image')) {
-                $imageName = Carbon::now()->timestamp . '.' . $request->file('image')->getClientOriginalExtension();
-                $request->file('image')->storeAs('public/portfolio', $imageName);
+                $imageName = ImageOptimizer::optimize($request->file('image'), 'portfolio', ImageOptimizer::MAX_WIDTH_COVER);
+                if (!$imageName) {
+                    return redirect()->back()->withInput()->with('error', 'Gagal menyimpan gambar. Silakan coba lagi.');
+                }
                 $portfolio->image = $imageName;
             }
 
@@ -52,7 +55,11 @@ class PortfolioController extends Controller
 
             return redirect()->route('portfolio')->with('success', 'Data portfolio berhasil ditambahkan');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            Log::error('Gagal menambahkan portfolio', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan data. Silakan coba lagi.');
         }
     }
 
@@ -69,12 +76,15 @@ class PortfolioController extends Controller
         try {
             $request->validate([
                 'title' => 'required|string|max:255',
-                'image' => 'nullable|image|mimes:png,jpg,jpeg|max:2048|dimensions:ratio=4/3',
+                'image' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:5120|dimensions:ratio=4/3',
                 'category' => 'required|exists:categories,id',
                 'url' => 'required|url|max:255',
             ]);
 
             $portfolio = Portfolio::find($id);
+            if (!$portfolio) {
+                return redirect()->back()->with('error', 'Portfolio tidak ditemukan.');
+            }
             $portfolio->title = $request->title;
             $portfolio->url = $request->url;
             $portfolio->category_id = $request->category;
@@ -83,15 +93,22 @@ class PortfolioController extends Controller
                 if ($portfolio->image) {
                     Storage::delete('public/portfolio/' . $portfolio->image);
                 }
-                $imageName = Carbon::now()->timestamp . '.' . $request->file('image')->getClientOriginalExtension();
-                $request->file('image')->storeAs('public/portfolio', $imageName);
+                $imageName = ImageOptimizer::optimize($request->file('image'), 'portfolio', ImageOptimizer::MAX_WIDTH_COVER);
+                if (!$imageName) {
+                    return redirect()->back()->withInput()->with('error', 'Gagal menyimpan gambar. Silakan coba lagi.');
+                }
                 $portfolio->image = $imageName;
             }
 
             $portfolio->save();
             return redirect()->route('portfolio')->with('success', 'Data portfolio berhasil diupdate');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            Log::error('Gagal memperbarui portfolio', [
+                'portfolio_id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan data. Silakan coba lagi.');
         }
     }
 
@@ -136,7 +153,11 @@ class PortfolioController extends Controller
 
             return redirect()->route('category')->with('success', 'Data kategori berhasil ditambahkan');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            Log::error('Gagal menambahkan kategori', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan data. Silakan coba lagi.');
         }
     }
 
@@ -163,7 +184,12 @@ class PortfolioController extends Controller
 
             return redirect()->route('category')->with('success', 'Data kategori berhasil diupdate');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            Log::error('Gagal memperbarui kategori', [
+                'category_id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan data. Silakan coba lagi.');
         }
     }
 

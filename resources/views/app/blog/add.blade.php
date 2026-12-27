@@ -15,7 +15,8 @@
         <form action="{{ route('blog.store') }}" method="POST" enctype="multipart/form-data" class="bento-card p-6 space-y-5">
             @csrf
             <x-admin.image-cropper name="image" ratio="3/2" label="Gambar" hint="Ukuran gambar 3:2 (disarankan)." max-width="1600" required />
-            <x-admin.field name="title" label="Judul" placeholder="Masukkan judul" required />
+            <x-admin.field name="title" id="title" label="Judul" placeholder="Masukkan judul" required />
+            <x-admin.slug-field name="slug" source="#title" />
             <x-admin.field name="description" type="textarea" label="Deskripsi" placeholder="Ringkasan singkat" rows="3" required />
             <x-admin.field name="content" type="textarea" label="Konten" placeholder="Isi artikel (HTML aman otomatis disanitasi)" rows="8" />
             <x-admin.field name="published_at" type="date" label="Tanggal Publikasi" required />

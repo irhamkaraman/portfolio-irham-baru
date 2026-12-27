@@ -2,16 +2,22 @@
 
 namespace Tests\Feature;
 
-// use Illuminate\Foundation\Testing\RefreshDatabase;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 class ExampleTest extends TestCase
 {
+    use RefreshDatabase;
+
     /**
      * A basic test example.
      */
     public function test_the_application_returns_a_successful_response(): void
     {
+        // Halaman publik memakai User::find(1) — perlu ada di DB.
+        User::factory()->create(['id' => 1, 'password' => bcrypt('password')]);
+
         $response = $this->get('/');
 
         $response->assertStatus(200);

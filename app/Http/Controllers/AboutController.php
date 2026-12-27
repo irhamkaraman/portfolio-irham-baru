@@ -5,10 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Service;
 use App\Models\Technology;
 use App\Models\User;
+use App\Support\ImageOptimizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
-use Carbon\Carbon;
 
 class AboutController extends Controller
 {
@@ -25,8 +26,8 @@ class AboutController extends Controller
                 'name' => 'required',
                 'email' => 'required|email',
                 'about' => 'required',
-                'avatar' => 'image|mimes:jpeg,png|max:1048|dimensions:ratio=1/1',
-                'favicon' => 'image|mimes:jpeg,png|max:1048|dimensions:ratio=1/1',
+                'avatar' => 'image|mimes:jpeg,png,webp|max:5120|dimensions:ratio=1/1',
+                'favicon' => 'image|mimes:jpeg,png,webp|max:5120|dimensions:ratio=1/1',
                 'whatsapp' => 'required|numeric|digits:12',
                 'instagram' => 'required',
                 'github' => 'required',
@@ -66,16 +67,20 @@ class AboutController extends Controller
                 if ($user->avatar) {
                     Storage::delete('public/avatar/' . $user->avatar);
                 }
-                $avatarName = Carbon::now()->format('Ymd_His') . '.' . $request->file('avatar')->getClientOriginalExtension();
-                $request->file('avatar')->storeAs('public/avatar', $avatarName);
+                $avatarName = ImageOptimizer::optimize($request->file('avatar'), 'avatar', ImageOptimizer::MAX_WIDTH_SMALL);
+                if (!$avatarName) {
+                    return redirect()->back()->withInput()->with('error', 'Gagal menyimpan gambar. Silakan coba lagi.');
+                }
                 $user->avatar = $avatarName;
             }
             if ($request->hasFile('favicon')) {
                 if ($user->favicon) {
                     Storage::delete('public/favicon/' . $user->favicon);
                 }
-                $faviconName = Carbon::now()->format('Ymd_His') . '.' . $request->file('favicon')->getClientOriginalExtension();
-                $request->file('favicon')->storeAs('public/favicon', $faviconName);
+                $faviconName = ImageOptimizer::optimize($request->file('favicon'), 'favicon', ImageOptimizer::MAX_WIDTH_SMALL);
+                if (!$faviconName) {
+                    return redirect()->back()->withInput()->with('error', 'Gagal menyimpan gambar. Silakan coba lagi.');
+                }
                 $user->favicon = $faviconName;
             }
             $user->save();
@@ -83,7 +88,11 @@ class AboutController extends Controller
             return redirect()->route('about')->with('success', 'Data profil berhasil diperbarui');
 
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            Log::error('Gagal memperbarui profil', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan data. Silakan coba lagi.');
         }
     }
 
@@ -126,7 +135,7 @@ class AboutController extends Controller
                 if (preg_match('/<script|onload=|onerror=|javascript:/i', $raw)) {
                     return redirect()->back()->with('error', 'File icon SVG mengandung skrip berbahaya');
                 }
-                $iconName = Carbon::now()->format('Ymd_His') . '.' . $iconFile->getClientOriginalExtension();
+                $iconName = now()->format('Ymd_His') . '.' . $iconFile->getClientOriginalExtension();
                 $iconFile->storeAs('public/services', $iconName);
                 $service->icon = $iconName;
             }
@@ -134,7 +143,12 @@ class AboutController extends Controller
             $service->save();
             return redirect()->route('services')->with('success', 'Data keahlian berhasil diperbarui');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            Log::error('Gagal memperbarui keahlian', [
+                'service_id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan data. Silakan coba lagi.');
         }
     }
 
@@ -157,21 +171,27 @@ class AboutController extends Controller
     {
         try {
             $request->validate([
-                'image' => 'required|image|mimes:jpeg,png|max:1048',
+                'image' => 'required|image|mimes:jpeg,png,webp|max:5120',
                 'url' => 'required|url',
             ]);
 
             $technology = new Technology();
             $technology->url = $request->url;
             if ($request->hasFile('image')) {
-                $imageName = Carbon::now()->format('Ymd_His') . '.' . $request->file('image')->getClientOriginalExtension();
-                $request->file('image')->storeAs('public/technologies', $imageName);
+                $imageName = ImageOptimizer::optimize($request->file('image'), 'technologies', ImageOptimizer::MAX_WIDTH_SMALL);
+                if (!$imageName) {
+                    return redirect()->back()->withInput()->with('error', 'Gagal menyimpan gambar. Silakan coba lagi.');
+                }
                 $technology->image = $imageName;
             }
             $technology->save();
             return redirect()->route('tech-images')->with('success', 'Data gambar teknologi berhasil ditambahkan');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            Log::error('Gagal menambahkan gambar teknologi', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan data. Silakan coba lagi.');
         }
     }
 
@@ -179,10 +199,12 @@ class AboutController extends Controller
     public function techImagesDelete($id)
     {
         $technology = Technology::find($id);
-        if ($technology->image) {
-            Storage::delete('public/technologies/' . $technology->image);
+        if ($technology) {
+            if ($technology->image) {
+                Storage::delete('public/technologies/' . $technology->image);
+            }
+            $technology->delete();
         }
-        $technology->delete();
         return redirect()->back()->with('success', 'Data gambar teknologi berhasil dihapus');
     }
 

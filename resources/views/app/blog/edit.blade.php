@@ -25,7 +25,9 @@
 
             <x-admin.image-cropper name="image" ratio="3/2" label="Gambar Baru" hint="Kosongkan jika tidak ingin mengganti. Ukuran 3:2." max-width="1600" :current="$blog->image ? asset('storage/blogs/' . $blog->image) : ''" />
 
-            <x-admin.field name="title" label="Judul" :value="$blog->title" required />
+            <x-admin.field name="title" id="title" label="Judul" :value="$blog->title" required />
+
+            <x-admin.slug-field name="slug" source="#title" :value="$blog->slug" />
 
             <x-admin.field name="description" type="textarea" label="Deskripsi" :value="$blog->description" rows="3" required />
 

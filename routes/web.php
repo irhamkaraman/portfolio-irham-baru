@@ -39,7 +39,7 @@ Route::get('/about', [PublicController::class, 'about'])->name('public.about');
 Route::get('/projects', [PublicController::class, 'projects'])->name('public.projects');
 Route::get('/projects/{portfolio}', [PublicController::class, 'project'])->name('public.project');
 Route::get('/blog', [PublicController::class, 'blog'])->name('public.blog');
-Route::get('/blog/{blog}', [PublicController::class, 'blogPost'])->name('public.blog-post');
+Route::get('/blog/{blog:slug}', [PublicController::class, 'blogPost'])->name('public.blog-post');
 Route::get('/contact', [PublicController::class, 'contact'])->name('public.contact');
 
 Route::get('/sitemap.xml', function () {

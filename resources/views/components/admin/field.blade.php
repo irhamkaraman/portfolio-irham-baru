@@ -2,6 +2,7 @@
 {{-- Props: name, label, type (default text), value, placeholder, hint, required, rows, step --}}
 @props([
     'name' => '',
+    'id' => null,
     'label' => '',
     'type' => 'text',
     'value' => '',
@@ -13,6 +14,10 @@
 ])
 
 @php
+    $inputId = $id ?? $name;
+@endphp
+
+@php
     $old = old($name, $value);
     $isError = $errors->has($name);
     $isTextarea = $type === 'textarea';
@@ -21,14 +26,14 @@
 
 <div class="space-y-1.5">
     @if($label)
-        <label for="{{ $name }}" class="block text-sm font-medium text-ink">
+        <label for="{{ $inputId }}" class="block text-sm font-medium text-ink">
             {{ $label }}
             @if($required)<span class="text-ice">*</span>@endif
         </label>
     @endif
 
     @if($isTextarea)
-        <textarea id="{{ $name }}" name="{{ $name }}" rows="{{ $rows }}"
+        <textarea id="{{ $inputId }}" name="{{ $name }}" rows="{{ $rows }}"
             placeholder="{{ $placeholder }}"
             {{ $required ? 'required' : '' }}
             @class([
@@ -36,7 +41,7 @@
                 'field-input--error' => $isError,
             ])>{{ old($name, $value) }}</textarea>
     @elseif($isSelect)
-        <select id="{{ $name }}" name="{{ $name }}"
+        <select id="{{ $inputId }}" name="{{ $name }}"
             {{ $required ? 'required' : '' }}
             @class([
                 'field-input w-full',
@@ -45,7 +50,7 @@
             {{ $slot }}
         </select>
     @else
-        <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}"
+        <input id="{{ $inputId }}" name="{{ $name }}" type="{{ $type }}"
             value="{{ $old }}"
             placeholder="{{ $placeholder }}"
             @if($step !== null) step="{{ $step }}" @endif

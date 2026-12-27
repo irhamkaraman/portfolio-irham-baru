@@ -7,6 +7,7 @@ use App\Models\Experiences;
 use App\Models\Skill;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class ResumeController extends Controller
 {
@@ -51,7 +52,11 @@ class ResumeController extends Controller
 
             return redirect()->route('education')->with('success', 'Data pendidikan berhasil ditambahkan');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            Log::error('Gagal menambahkan pendidikan', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan data. Silakan coba lagi.');
         }
     }
 
@@ -85,7 +90,12 @@ class ResumeController extends Controller
 
             return redirect()->route('education')->with('success', 'Data pendidikan berhasil diperbarui');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            Log::error('Gagal memperbarui pendidikan', [
+                'education_id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan data. Silakan coba lagi.');
         }
     }
 
@@ -95,7 +105,12 @@ class ResumeController extends Controller
             Education::find($id)->delete();
             return redirect()->back()->with('success', 'Data pendidikan berhasil dihapus');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            Log::error('Gagal menghapus pendidikan', [
+                'education_id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return redirect()->back()->with('error', 'Gagal menghapus data. Silakan coba lagi.');
         }
     }
 
@@ -142,7 +157,11 @@ class ResumeController extends Controller
 
             return redirect()->route('experience')->with('success', 'Data pengalaman kerja berhasil ditambahkan');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            Log::error('Gagal menambahkan pengalaman', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan data. Silakan coba lagi.');
         }
     }
 
@@ -176,7 +195,12 @@ class ResumeController extends Controller
 
             return redirect()->route('experience')->with('success', 'Data pengalaman kerja berhasil diperbarui');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            Log::error('Gagal memperbarui pengalaman', [
+                'experience_id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan data. Silakan coba lagi.');
         }
     }
 
@@ -186,7 +210,12 @@ class ResumeController extends Controller
             Experiences::find($id)->delete();
             return redirect()->back()->with('success', 'Data pengalaman kerja berhasil dihapus');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            Log::error('Gagal menghapus pengalaman', [
+                'experience_id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return redirect()->back()->with('error', 'Gagal menghapus data. Silakan coba lagi.');
         }
     }
 
@@ -221,7 +250,11 @@ class ResumeController extends Controller
 
             return redirect()->route('skills')->with('success', 'Data skill berhasil ditambahkan');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            Log::error('Gagal menambahkan skill', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan data. Silakan coba lagi.');
         }
     }
 
@@ -247,7 +280,12 @@ class ResumeController extends Controller
 
             return redirect()->route('skills')->with('success', 'Data skill berhasil diperbarui');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            Log::error('Gagal memperbarui skill', [
+                'skill_id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return redirect()->back()->withInput()->with('error', 'Gagal menyimpan data. Silakan coba lagi.');
         }
     }
 
@@ -257,7 +295,12 @@ class ResumeController extends Controller
             Skill::find($id)->delete();
             return redirect()->back()->with('success', 'Data skill berhasil dihapus');
         } catch (\Exception $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            Log::error('Gagal menghapus skill', [
+                'skill_id' => $id,
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return redirect()->back()->with('error', 'Gagal menghapus data. Silakan coba lagi.');
         }
     }
 

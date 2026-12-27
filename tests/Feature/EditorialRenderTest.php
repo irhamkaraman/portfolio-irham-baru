@@ -52,7 +52,7 @@ class EditorialRenderTest extends TestCase
             'skills' => collect([$m(['id'=>1,'title'=>'PHP','range'=>90])]),
             'portfolios' => collect([$m(['id'=>1,'title'=>'Proyek A','image'=>'p.jpg','url'=>'https://x.com','category'=>$m(['name'=>'Web','slug'=>'web'])])]),
             'categories' => collect([$m(['id'=>1,'name'=>'Web','slug'=>'web'])]),
-            'blogs' => collect([$m(['id'=>1,'title'=>'Artikel','description'=>'desc','image'=>'b.jpg','content'=>'<p>isi</p>','published_at'=>'2024-01-01'])]),
+            'blogs' => collect([$m(['id'=>1,'title'=>'Artikel','slug'=>'artikel','description'=>'desc','image'=>'b.jpg','content'=>'<p>isi</p>','published_at'=>'2024-01-01'])]),
         ];
     }
 
@@ -75,7 +75,7 @@ class EditorialRenderTest extends TestCase
 
     public static function pageProvider(): array
     {
-        $post = self::mockRow(['id'=>1,'title'=>'Artikel','description'=>'desc','image'=>'b.jpg','content'=>'<p>isi</p>','published_at'=>'2024-01-01']);
+        $post = self::mockRow(['id'=>1,'title'=>'Artikel','slug'=>'artikel','description'=>'desc','image'=>'b.jpg','content'=>'<p>isi</p>','published_at'=>'2024-01-01']);
         $portfolio = self::mockRow(['id'=>1,'title'=>'Proyek A','image'=>'p.jpg','url'=>'https://x.com','category'=>self::mockRow(['name'=>'Web','slug'=>'web'])]);
         return [
             'home' => ['public.home', []],

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Contact;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class ContactController extends Controller
 {
@@ -21,7 +22,7 @@ class ContactController extends Controller
             $request->validate([
                 'name' => 'required|max:50',
                 'email' => 'required|email',
-                'message' => 'required|max:200',
+                'message' => 'required|max:2000',
             ]);
 
             $contact = new Contact();
@@ -32,14 +33,20 @@ class ContactController extends Controller
 
             return redirect()->back()->with('success', 'Terimakasih telah menghubungi kami');
         } catch (\Throwable $e) {
-            return redirect()->back()->with('error', $e->getMessage());
+            Log::error('Gagal menyimpan pesan kontak', [
+                'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);
+            return redirect()->back()->withInput()->with('error', 'Gagal mengirim pesan. Silakan coba lagi.');
         }
     }
 
     public function delete($id)
     {
         $contact = Contact::find($id);
-        $contact->delete();
+        if ($contact) {
+            $contact->delete();
+        }
         return redirect()->back()->with('success', 'Data kontak berhasil dihapus');
     }
 }
