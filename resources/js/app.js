@@ -1,10 +1,5 @@
 import './bootstrap';
 
-// Alpine.js — interaction: mobile menu, filter, modal, theme toggle, toast
-import Alpine from 'alpinejs';
-window.Alpine = Alpine;
-Alpine.start();
-
 // Lucide icons — replace <i data-lucide="..."> with inline SVG
 import { createIcons, icons } from 'lucide';
 window.lucideIcons = { createIcons, icons };
@@ -87,6 +82,52 @@ window.toggleSnow = function () {
    Vanilla JS + data-* attributes. 100% CSP-safe (no eval, no Alpine).
    Works for every [data-cropper] block on the page (7 upload forms).
    ============================================================ */
+
+// -- Helper: kompresi canvas ke JPEG bertingkat sampai di bawah batas ukuran --
+// Mengembalikan Promise<Blob|null>. Mencoba kualitas dari list secara
+// berurutan; bila masih > MAX_BYTES di kualitas terendah, kembalikan
+// blob terakhir yang dihasilkan (tetap < 950KB dalam praktik normal).
+function canvasToBlobCompressed(canvas, maxBytes, qualitySteps) {
+    const steps = qualitySteps && qualitySteps.length ? qualitySteps : [0.82, 0.72, 0.60, 0.50, 0.40];
+    return new Promise((resolve) => {
+        let idx = 0;
+        let lastBlob = null;
+        const attempt = () => {
+            const q = steps[idx];
+            canvas.toBlob((blob) => {
+                if (!blob) { resolve(lastBlob); return; }
+                lastBlob = blob;
+                if (blob.size <= maxBytes || idx >= steps.length - 1) {
+                    resolve(blob);
+                } else {
+                    idx += 1;
+                    attempt();
+                }
+            }, 'image/jpeg', q);
+        };
+        attempt();
+    });
+}
+
+// -- Helper: Blob -> dataURL (untuk preview) --
+function blobToDataURL(blob) {
+    return new Promise((resolve, reject) => {
+        const fr = new FileReader();
+        fr.onload = () => resolve(fr.result);
+        fr.onerror = () => reject(fr.error);
+        fr.readAsDataURL(blob);
+    });
+}
+
+// -- Helper: format byte ke teks ramah (mis. "245 KB") --
+function formatBytes(bytes) {
+    if (!bytes || bytes <= 0) return '0 B';
+    if (bytes < 1024) return `${bytes} B`;
+    const kb = bytes / 1024;
+    if (kb < 1024) return `${kb < 10 ? kb.toFixed(1) : Math.round(kb)} KB`;
+    return `${(kb / 1024).toFixed(1)} MB`;
+}
+
 (function initImageCropper() {
     function ratioNum(ratioStr) {
         const parts = String(ratioStr).split('/').map((p) => parseFloat(p));
@@ -224,35 +265,66 @@ window.toggleSnow = function () {
             btn.addEventListener('click', () => { if (cropper) cropper.zoom(parseFloat(btn.dataset.cropperZoom)); });
         });
 
-        // -- Terapkan (apply crop) --
+        // -- Terapkan (apply crop) dengan kompresi otomatis < 1 MB --
         const applyBtn = root.querySelector('[data-cropper-apply]');
         if (applyBtn) {
-            applyBtn.addEventListener('click', () => {
+            applyBtn.addEventListener('click', async () => {
                 if (!cropper) return;
+
+                // (1) Hitung dimensi target: dibulatkan ke kelipatan pembilang rasio
+                //     supaya RASIO PERSIS lolos rule `dimensions:ratio` Laravel
+                //     (toleransi = 1/(max+1) ≈ 0.0006 — pembulatan ke kelipatan
+                //     numerator menjamin deviasi 0). maxWidth diambil dari dataset.
+                const maxW = parseInt(root.dataset.cropperMaxWidth || '1600', 10) || 1600;
+                const ratioStr = String(ratio);
+                const rParts = ratioStr.split('/').map((p) => parseFloat(p));
+                const num = rParts[0] > 0 ? rParts[0] : 4;
+                const den = rParts[1] > 0 ? rParts[1] : 3;
+                // width terbesar <= maxW yang habis dibagi num
+                let outW = Math.floor(maxW / num) * num;
+                if (outW < 16) outW = num * 16; // jangan terlalu kecil
+                const outH = Math.round((outW * den) / num);
+
                 const canvas = cropper.getCroppedCanvas({
-                    maxWidth: 1600,
-                    maxHeight: 1600,
+                    width: outW,
+                    height: outH,
                     fillColor: '#fff',
                     imageSmoothingEnabled: true,
                     imageSmoothingQuality: 'high',
                 });
                 if (!canvas) return;
-                canvas.toBlob((blob) => {
-                    if (!blob) return;
-                    // Inject blob ke input file agar tetap di-submit (nama file baru)
-                    const file = new File([blob], `${name}-cropped-${Date.now()}.png`, { type: 'image/png' });
-                    try {
-                        const dt = new DataTransfer();
-                        dt.items.add(file);
-                        if (input) input.files = dt.files;
-                    } catch (_) {
-                        // Fallback jika DataTransfer tidak didukung
-                        showError('Browser tidak mendukung penyisipan file. Pilih file langsung.');
-                    }
-                    // Tampilkan hasil crop sebagai preview
-                    showPreview(canvas.toDataURL('image/png'));
-                    closeModal();
-                }, 'image/png');
+
+                // (2) Kompresi bertingkat: mulai kualitas 0.82, turun otomatis
+                //     0.72 → 0.60 → 0.50 → 0.40 sampai blob < 950 KB (aman di
+                //     bawah batas 1024/1048/2048 KB backend). Format WAJIB
+                //     jpeg — backend hanya menerima jpeg/png/jpg (bukan webp).
+                const MAX_BYTES = 950 * 1024;
+                const QUALITY_STEPS = [0.82, 0.72, 0.60, 0.50, 0.40];
+                const blob = await canvasToBlobCompressed(canvas, MAX_BYTES, QUALITY_STEPS);
+                if (!blob) {
+                    showError('Gagal mengompresi gambar. Coba gambar lain.');
+                    return;
+                }
+
+                // (3) File hasil: ekstensi .jpg agar cocok dengan mimes:jpeg backend
+                const file = new File([blob], `${name}-cropped-${Date.now()}.jpg`, { type: 'image/jpeg' });
+                try {
+                    const dt = new DataTransfer();
+                    dt.items.add(file);
+                    if (input) input.files = dt.files;
+                } catch (_) {
+                    showError('Browser tidak mendukung penyisipan file. Pilih file langsung.');
+                }
+
+                // (4) Preview hasil & tampilkan ukuran file (info ke admin)
+                const dataUrl = await blobToDataURL(blob);
+                showPreview(dataUrl);
+                const sizeEl = root.querySelector('[data-cropper-size]');
+                if (sizeEl) {
+                    sizeEl.textContent = `Ukuran hasil: ${formatBytes(blob.size)} (${outW}×${outH}px, otomatis dikompresi)`;
+                    sizeEl.classList.remove('hidden');
+                }
+                closeModal();
             });
         }
 
@@ -551,9 +623,35 @@ document.addEventListener('input', (e) => {
     if (label) label.innerText = input.value + '%';
 });
 
-// Re-mount lucide icons after Alpine initializes (layouts public/admin/auth)
-if (window.Alpine) {
-    document.addEventListener('alpine:initialized', () => {
-        if (window.mountIcons) window.mountIcons();
+// Admin sidebar (mobile) — menggantikan Alpine x-data/@click (CSP-safe, no eval).
+// Toggle membuka/menutup sidebar; tombol close & klik di luar menutupnya.
+(function initAdminSidebar() {
+    const sidebar = document.querySelector('[data-sidebar]');
+    const toggleBtn = document.querySelector('[data-sidebar-toggle]');
+    if (!sidebar || !toggleBtn) return;
+
+    const isOpen = () => sidebar.classList.contains('flex');
+    const setOpen = (open) => {
+        sidebar.classList.toggle('flex', open);
+        sidebar.classList.toggle('hidden', !open);
+        toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    };
+
+    toggleBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setOpen(!isOpen());
     });
-}
+
+    sidebar.querySelectorAll('[data-sidebar-close]').forEach((btn) => {
+        btn.addEventListener('click', (e) => { e.stopPropagation(); setOpen(false); });
+    });
+
+    // Klik di luar sidebar (area main) menutup di layar mobile
+    document.addEventListener('click', (e) => {
+        if (!window.matchMedia('(min-width: 1024px)').matches) {
+            if (isOpen() && !sidebar.contains(e.target) && !toggleBtn.contains(e.target)) {
+                setOpen(false);
+            }
+        }
+    });
+})();

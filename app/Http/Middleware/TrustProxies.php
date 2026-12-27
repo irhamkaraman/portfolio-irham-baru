@@ -10,9 +10,16 @@ class TrustProxies extends Middleware
     /**
      * The trusted proxies for this application.
      *
+     * Setup: app di belakang Nginx (1Panel) + Cloudflare.
+     * Nginx menimpa X-Forwarded-Proto dari skema koneksi asli ($scheme),
+     * jadi header proxy TIDAK bisa di-spoof oleh client langsung —
+     * aman mempercayai semua proxy di setup ini. Ini membuat
+     * $request->isSecure() & X-Forwarded-Proto dihormati dengan benar,
+     * sehingga HSTS (SecurityHeaders) dan URL generation memakai HTTPS.
+     *
      * @var array<int, string>|string|null
      */
-    protected $proxies;
+    protected $proxies = '*';
 
     /**
      * The headers that should be used to detect proxies.

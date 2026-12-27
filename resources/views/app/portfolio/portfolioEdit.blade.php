@@ -23,7 +23,7 @@
                 </div>
             @endif
 
-            <x-admin.image-cropper name="image" ratio="4/3" label="Gambar Baru" hint="Kosongkan jika tidak ingin mengganti. Ukuran 4:3." :current="$portfolio->image ? asset('storage/portfolio/' . $portfolio->image) : ''" />
+            <x-admin.image-cropper name="image" ratio="4/3" label="Gambar Baru" hint="Kosongkan jika tidak ingin mengganti. Ukuran 4:3." max-width="1600" :current="$portfolio->image ? asset('storage/portfolio/' . $portfolio->image) : ''" />
 
             <x-admin.field name="title" label="Judul" :value="$portfolio->title" required />
 

@@ -1,5 +1,5 @@
 {{-- Komponen Image Cropper (Cropper.js) — vanilla JS + data-* (100% CSP-safe, TANPA Alpine) --}}
-{{-- Props: name, ratio (e.g. "4/3"), label, hint, current (existing image src), accept --}}
+{{-- Props: name, ratio (e.g. "4/3"), label, hint, current (existing image src), accept, max-width --}}
 @props([
     'name' => 'image',
     'ratio' => '4/3',
@@ -7,12 +7,14 @@
     'hint' => '',
     'current' => '',
     'accept' => 'image/*',
+    'maxWidth' => '1600',
 ])
 
 <div class="image-cropper space-y-1.5"
      data-cropper
      data-cropper-name="{{ $name }}"
      data-cropper-ratio="{{ $ratio }}"
+     data-cropper-max-width="{{ $maxWidth }}"
      data-cropper-current="{{ $current }}">
     <label for="{{ $name }}" class="block text-sm font-medium text-ink">
         {{ $label }}
@@ -55,6 +57,9 @@
 
     {{-- Error dari server / validasi client --}}
     <p data-cropper-error class="hidden text-sm text-red-600" role="alert"></p>
+
+    {{-- Ukuran file hasil kompresi (diisi setelah crop) --}}
+    <p data-cropper-size class="hidden text-xs text-ink-soft"></p>
 
     {{-- Modal Cropper.js --}}
     <div data-cropper-modal class="hidden fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Crop gambar" aria-hidden="true">

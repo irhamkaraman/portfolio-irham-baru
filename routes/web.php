@@ -68,10 +68,11 @@ Route::post('auth/login', [LoginController::class, 'login'])->name('login.submit
 Route::get('logout', [LoginController::class, 'logout'])->name('logout')->middleware('noindex.admin');
 Route::post('/store', [ContactController::class, 'store'])->name('contact.store')->middleware('throttle:10,1');
 
-// Admin dashboard — prefix configurable via env ADMIN_PATH (default /admin).
+// Admin dashboard — prefix configurable via config('app.admin_path') (default 'admin').
 // Dipindah dari /about,/resume,/portfolio,/blog,/contact agar TIDAK bentrok
 // dengan halaman publik multi-page (/, /about, /projects, /blog, /contact).
-$adminPath = rtrim(env('ADMIN_PATH', '/admin'), '/');
+// Gunakan config() BUKAN env() — env() tidak berfungsi setelah config:cache.
+$adminPath = config('app.admin_path');
 
 Route::group(['middleware' => ['auth', 'noindex.admin'], 'prefix' => $adminPath], function () {
 

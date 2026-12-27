@@ -15,22 +15,22 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="min-h-screen antialiased bg-canvas text-ink" x-data="{ sidebarOpen: false }">
+<body class="min-h-screen antialiased bg-canvas text-ink">
     <a href="#admin-main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:bg-card focus:px-4 focus:py-2 focus:rounded-xl focus:border focus:border-line-strong">
         Lewati ke konten
     </a>
 
     <div class="flex min-h-screen">
-        {{-- Sidebar --}}
+        {{-- Sidebar — vanilla JS toggle via [data-sidebar] (CSP-safe, no eval, no Alpine) --}}
         <aside class="fixed lg:sticky top-0 z-40 h-screen w-64 shrink-0 bg-card border-r border-line flex-col
                       {{ $sidebarOpen ?? false ? 'flex' : 'hidden' }} lg:flex"
-               :class="sidebarOpen ? 'flex' : 'hidden'">
+               data-sidebar>
             <div class="flex items-center gap-2 px-5 h-16 border-b border-line">
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-ice text-white">
                     <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
                 </span>
                 <span class="font-bold text-ink">Admin<span class="text-ice">.</span></span>
-                <button class="ml-auto lg:hidden p-1.5 rounded-lg text-ink-soft hover:bg-frost" @click="sidebarOpen = false" aria-label="Tutup sidebar">
+                <button type="button" class="ml-auto lg:hidden p-1.5 rounded-lg text-ink-soft hover:bg-frost" data-sidebar-close aria-label="Tutup sidebar">
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -70,7 +70,7 @@
         <div class="flex-1 flex flex-col min-w-0">
             <header class="sticky top-0 z-30 h-16 bg-card/80 backdrop-blur-sm border-b border-line flex items-center justify-between px-4 sm:px-6">
                 <div class="flex items-center gap-3">
-                    <button class="lg:hidden p-2 rounded-lg border border-line text-ink-soft" @click="sidebarOpen = !sidebarOpen" aria-label="Buka sidebar">
+                    <button type="button" class="lg:hidden p-2 rounded-lg border border-line text-ink-soft" data-sidebar-toggle aria-label="Buka sidebar" aria-expanded="false">
                         <i data-lucide="menu" class="w-5 h-5"></i>
                     </button>
                     <h1 class="text-base font-semibold text-ink">@yield('title', 'Admin')</h1>

@@ -14,7 +14,7 @@
     <div class="max-w-2xl">
         <form action="{{ route('tech-images.store') }}" method="POST" enctype="multipart/form-data" class="bento-card p-6 space-y-5">
             @csrf
-            <x-admin.image-cropper name="image" ratio="1/1" label="Gambar" hint="Format .png / .jpg / .jpeg, ukuran 1:1 (disarankan)." required />
+            <x-admin.image-cropper name="image" ratio="1/1" label="Gambar" hint="Format .png / .jpg / .jpeg, ukuran 1:1 (disarankan)." max-width="800" required />
             <x-admin.field name="url" label="URL" placeholder="Masukkan URL" required />
             <div class="flex items-center gap-2 pt-2">
                 <x-admin.button type="submit" icon="plus">Tambahkan</x-admin.button>

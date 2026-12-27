@@ -61,6 +61,19 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Admin Path
+    |--------------------------------------------------------------------------
+    |
+    | Prefix route admin, dikonfigurasi via env ADMIN_PATH (default 'admin').
+    | Dipindah dari routes/web.php ke sini agar aman saat config:cache &
+    | route:cache aktif (env() tidak boleh dipanggil di luar file config).
+    |
+    */
+
+    'admin_path' => trim(env('ADMIN_PATH', 'admin'), '/'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Timezone
     |--------------------------------------------------------------------------
     |

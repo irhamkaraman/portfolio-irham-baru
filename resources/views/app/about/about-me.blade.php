@@ -25,8 +25,8 @@
                 </div>
             @endif
 
-            <x-admin.image-cropper name="avatar" ratio="1/1" label="Avatar" hint="Ukuran 1:1." :current="$user->avatar ? asset('storage/avatar/' . $user->avatar) : ''" />
-            <x-admin.image-cropper name="favicon" ratio="1/1" label="Favicon" hint="Ukuran 1:1." :current="$user->favicon ? asset('storage/favicon/' . $user->favicon) : ''" />
+            <x-admin.image-cropper name="avatar" ratio="1/1" label="Avatar" hint="Ukuran 1:1." max-width="800" :current="$user->avatar ? asset('storage/avatar/' . $user->avatar) : ''" />
+            <x-admin.image-cropper name="favicon" ratio="1/1" label="Favicon" hint="Ukuran 1:1." max-width="800" :current="$user->favicon ? asset('storage/favicon/' . $user->favicon) : ''" />
             <x-admin.field name="about" type="textarea" label="Tentang Saya" :value="$user->about" rows="5" />
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">

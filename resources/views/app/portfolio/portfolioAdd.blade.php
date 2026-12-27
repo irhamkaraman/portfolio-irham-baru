@@ -15,7 +15,7 @@
         <form action="{{ route('portfolio.store') }}" method="POST" enctype="multipart/form-data" class="bento-card p-6 space-y-5">
             @csrf
 
-            <x-admin.image-cropper name="image" ratio="4/3" label="Gambar" hint="Ukuran gambar 4:3 (disarankan)." required />
+            <x-admin.image-cropper name="image" ratio="4/3" label="Gambar" hint="Ukuran gambar 4:3 (disarankan)." max-width="1600" required />
 
             <x-admin.field name="title" label="Judul" placeholder="Masukkan judul portfolio" required />
 
