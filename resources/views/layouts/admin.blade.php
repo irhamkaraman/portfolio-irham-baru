@@ -76,7 +76,7 @@
                     <h1 class="text-base font-semibold text-ink">@yield('title', 'Admin')</h1>
                 </div>
                 <div class="flex items-center gap-2">
-                    <button type="button" onclick="toggleTheme()" class="p-2 rounded-lg border border-line text-ink-soft hover:text-ink hover:border-line-strong transition-colors" aria-label="Ganti tema">
+                    <button type="button" data-theme-toggle class="p-2 rounded-lg border border-line text-ink-soft hover:text-ink hover:border-line-strong transition-colors" aria-label="Ganti tema">
                         <i data-lucide="moon" class="w-4 h-4"></i>
                     </button>
                 </div>
@@ -103,11 +103,5 @@
             </main>
         </div>
     </div>
-
-    <script>
-        document.addEventListener('alpine:initialized', function () {
-            if (window.mountIcons) window.mountIcons();
-        });
-    </script>
 </body>
 </html>

@@ -21,6 +21,9 @@ class Kernel extends HttpKernel
         \Illuminate\Foundation\Http\Middleware\ValidatePostSize::class,
         \App\Http\Middleware\TrimStrings::class,
         \Illuminate\Foundation\Http\Middleware\ConvertEmptyStringsToNull::class,
+        // Security headers global — aktif di semua response (Nginx/Apache/CLI
+        // server) agar CSP, HSTS, nosniff, dll selalu terkirim.
+        \App\Http\Middleware\SecurityHeaders::class,
     ];
 
     /**

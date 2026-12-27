@@ -19,7 +19,7 @@
                 <label for="range" class="block text-sm font-medium text-ink">Tingkat Kemampuan</label>
                 <div class="flex items-center gap-3">
                     <input type="range" id="range" name="range" min="1" max="100" step="1" value="{{ old('range', 50) }}"
-                           oninput="this.nextElementSibling.innerText = this.value + '%'"
+                           data-range-label
                            class="field-range flex-1">
                     <span class="text-sm font-mono text-ink-soft w-12 text-right" x-text="''">50%</span>
                 </div>

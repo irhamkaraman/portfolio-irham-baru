@@ -30,7 +30,7 @@
         {{-- Portrait — center, overlaps name (z-10) --}}
         <div class="hero-portrait-layer flex justify-center -my-[6vw] md:-my-[8vw]">
             <img src="{{ asset('assets/images/hero-portrait.webp') }}"
-                 onerror="this.onerror=null;this.src='{{ asset('assets/images/hero-portrait.jpeg') }}'"
+                 data-hero-fallback="{{ asset('assets/images/hero-portrait.jpeg') }}"
                  alt="Potret {{ $cleanName }}"
                  width="800" height="1001"
                  fetchpriority="high"

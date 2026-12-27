@@ -520,3 +520,40 @@ const isEditorial = () => document.documentElement.getAttribute('data-design') =
         if (window.innerWidth >= 768) closeMenu();
     });
 })();
+
+/* ============================================================
+   CSP-SAFE INLINE REPLACEMENTS
+   Handler inline (onclick/oninput/onerror) & <script> inline di
+   halaman aktif dipindah ke sini supaya script-src CSP TANPA
+   'unsafe-inline'. Semua di-delegate via data-* attribute.
+   ============================================================ */
+
+// Theme toggle button ([data-theme-toggle]) — menggantikan onclick="toggleTheme()"
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-theme-toggle]');
+    if (btn && window.toggleTheme) window.toggleTheme();
+});
+
+// Hero portrait fallback — menggantikan onerror="this.src='...jpeg'"
+document.addEventListener('error', (e) => {
+    const img = e.target.closest('[data-hero-fallback]');
+    if (!img || img.dataset.fallbackApplied) return;
+    img.dataset.fallbackApplied = '1';
+    const fallback = img.getAttribute('data-hero-fallback');
+    if (fallback) img.src = fallback;
+}, true); // capture: error events don't bubble
+
+// Skill range label — menggantikan oninput="nextElementSibling.innerText = value + '%'"
+document.addEventListener('input', (e) => {
+    const input = e.target.closest('[data-range-label]');
+    if (!input) return;
+    const label = input.nextElementSibling;
+    if (label) label.innerText = input.value + '%';
+});
+
+// Re-mount lucide icons after Alpine initializes (layouts public/admin/auth)
+if (window.Alpine) {
+    document.addEventListener('alpine:initialized', () => {
+        if (window.mountIcons) window.mountIcons();
+    });
+}

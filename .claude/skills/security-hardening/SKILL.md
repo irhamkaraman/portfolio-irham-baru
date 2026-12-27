@@ -18,18 +18,25 @@ Checklist keamanan yang WAJIB dipatuhi untuk project portfolio Laravel ini.
 - [ ] Rate limit (`throttle:5,1`) di login (anti brute-force).
 - [ ] Validasi email format (`email` rule), panjang pesan dibatasi (`max`).
 
-## 3. Security Headers (public/.htaccess)
-- [ ] `Content-Security-Policy` (frame-ancestors + direktif utama).
-- [ ] `X-Frame-Options: SAMEORIGIN`.
-- [ ] `X-Content-Type-Options: nosniff`.
-- [ ] `Referrer-Policy: strict-origin-when-cross-origin`.
-- [ ] `Permissions-Policy` (geolocation/microphone/camera/payment=()).
-- [ ] `Strict-Transport-Security` (HSTS, saat HTTPS).
+## 3. Security Headers (Fase 4 — middleware PHP, sync .htaccess)
+- [x] **SecurityHeaders middleware** (`app/Http/Middleware/SecurityHeaders.php`, global di `Kernel`) — sumber utama.
+- [x] `Content-Security-Policy` strict: `script-src 'self'` TANPA `'unsafe-eval'`/`'unsafe-inline'`.
+- [x] `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff`.
+- [x] `Referrer-Policy: strict-origin-when-cross-origin`.
+- [x] `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
+- [x] `Strict-Transport-Security` (hanya HTTPS / production).
+- [x] `public/.htaccess` DISINKRONKAN dengan middleware (Apache). Di Nginx/OpenResty 1Panel gunakan **`docs/nginx-security.conf`** (`.htaccess` diabaikan Nginx).
+- [x] `NoIndexAdminHeaders` (`X-Robots-Tag: noindex, nofollow, noarchive, nosnippet`) pada `/auth` & admin.
 
-## 4. Dependency Audit
-- [ ] `composer audit` bersih (0 critical/high) sebelum push.
-- [ ] Laravel di-upgrade dari 10 (EOL) ke 11/12.
-- [ ] `guzzlehttp/guzzle`, `symfony/*` di-update ke versi bebas CVE.
+**Caveat CSP & Alpine:** Alpine.js (admin) memakai `new AsyncFunction` → 4 console error `unsafe-eval` NON-FATAL. Keputusan final: **PERTAHANKAN CSP strict** (jangan tambah `'unsafe-eval'`). Semua inline script/handler sudah direfactor ke `resources/js/app.js` via data-* agar `script-src 'self'` berjalan.
+
+## 4. Dependency Audit (status 2026-12-27)
+- [x] `npm audit --omit=dev` = **0 vulnerabilities** (produksi bersih).
+- [x] `composer audit` = 43 advisory, semua `medium`/`low` + 5 `high` (framework ×3, serializable-closure, phpunit).
+- [ ] **TIDAK BISA dipatch di Laravel 10** — semua fix di L12.x. Upgrade L11/L12 = pekerjaan lanjutan (TIDAK dilakukan di Fase 4).
+- [ ] `laravel/framework` 10.50.5 → fix di 12.x; `nesbot/carbon` 2.73.0 → fix di 3.17 (framework kunci ^2.67); `serializable-closure` 1.3.7 → fix di 2.0.16 (framework kunci ^1.3).
+- [ ] Mitigasi serializable-closure (insecure deserialization saat APP_KEY bocor): **pastikan `APP_KEY` terisi & tidak bocor** di server.
+- [x] `esbuild`/`vite` vuln (npm dev-only, fix butuh vite@8 breaking) — **dev-only, tidak masuk produksi**.
 
 ## 5. Proteksi Secret
 - [ ] `.env` TIDAK di-commit (ada di .gitignore).

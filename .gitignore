@@ -21,3 +21,6 @@ yarn-error.log
 # Database backup (jangan commit)
 *.sql
 portfolio_db_backup.sql
+
+# File uji/scratch (jangan commit)
+.claude/tmp/

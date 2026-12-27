@@ -66,7 +66,7 @@ class AboutController extends Controller
                 if ($user->avatar) {
                     Storage::delete('public/avatar/' . $user->avatar);
                 }
-                $avatarName = Carbon::now()->format('Ymd_His') . '_' . $request->file('avatar')->getClientOriginalName();
+                $avatarName = Carbon::now()->format('Ymd_His') . '.' . $request->file('avatar')->getClientOriginalExtension();
                 $request->file('avatar')->storeAs('public/avatar', $avatarName);
                 $user->avatar = $avatarName;
             }
@@ -74,7 +74,7 @@ class AboutController extends Controller
                 if ($user->favicon) {
                     Storage::delete('public/favicon/' . $user->favicon);
                 }
-                $faviconName = Carbon::now()->format('Ymd_His') . '_' . $request->file('favicon')->getClientOriginalName();
+                $faviconName = Carbon::now()->format('Ymd_His') . '.' . $request->file('favicon')->getClientOriginalExtension();
                 $request->file('favicon')->storeAs('public/favicon', $faviconName);
                 $user->favicon = $faviconName;
             }
@@ -118,8 +118,16 @@ class AboutController extends Controller
                 if ($service->icon) {
                     Storage::delete('public/services/' . $service->icon);
                 }
-                $iconName = Carbon::now()->format('Ymd_His') . '_' . $request->file('icon')->getClientOriginalName();
-                $request->file('icon')->storeAs('public/services', $iconName);
+                // Nama file: timestamp.ext (bukan getClientOriginalName) —
+                // guardrail proyek. SVG dicek kontennya agar tidak mengandung
+                // script (XSS via SVG upload).
+                $iconFile = $request->file('icon');
+                $raw = file_get_contents($iconFile->getRealPath());
+                if (preg_match('/<script|onload=|onerror=|javascript:/i', $raw)) {
+                    return redirect()->back()->with('error', 'File icon SVG mengandung skrip berbahaya');
+                }
+                $iconName = Carbon::now()->format('Ymd_His') . '.' . $iconFile->getClientOriginalExtension();
+                $iconFile->storeAs('public/services', $iconName);
                 $service->icon = $iconName;
             }
 
@@ -156,7 +164,7 @@ class AboutController extends Controller
             $technology = new Technology();
             $technology->url = $request->url;
             if ($request->hasFile('image')) {
-                $imageName = Carbon::now()->format('Ymd_His') . '_' . $request->file('image')->getClientOriginalName();
+                $imageName = Carbon::now()->format('Ymd_His') . '.' . $request->file('image')->getClientOriginalExtension();
                 $request->file('image')->storeAs('public/technologies', $imageName);
                 $technology->image = $imageName;
             }

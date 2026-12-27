@@ -123,12 +123,5 @@
             <p class="eyebrow !tracking-[0.14em] text-muted-foreground">© {{ date('Y') }}</p>
         </div>
     </footer>
-
-    <script>
-        // Re-mount lucide icons after Alpine initializes
-        document.addEventListener('alpine:initialized', function () {
-            if (window.mountIcons) window.mountIcons();
-        });
-    </script>
 </body>
 </html>
