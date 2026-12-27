@@ -665,6 +665,17 @@ body[data-snow="off"] .snow-layer {
 [data-design="editorial"] .coral-cursor-dot.is-view::after {
     display: block;
 }
+/* Reveal the dot once JS initializes (CSS keeps it display:none pre-JS so no
+   flash of an orphan dot). JS adds .is-active on init instead of setting
+   inline display — an inline `display:block` there silently defeated the
+   flex centering of .is-view (inline styles beat stylesheets), which is why
+   the "View" label sat at the top-left corner. Flex is the correct value:
+   it centers the ::after label in .is-view, and for default/.is-blend/
+   .is-small the flex box is empty (their ::after stays display:none) so it
+   renders identically to a block box. */
+[data-design="editorial"] .coral-cursor-dot.is-active {
+    display: flex;
+}
 @media (pointer: coarse) {
     [data-design="editorial"] .coral-cursor-dot {
         display: none !important;

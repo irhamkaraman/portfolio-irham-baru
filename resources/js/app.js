@@ -340,8 +340,10 @@ const isEditorial = () => document.documentElement.getAttribute('data-design') =
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
     // Reveal the dot (CSS hides it pre-JS via display:none) and start hidden
-    // (opacity 0) until the first real mousemove.
-    dot.style.display = 'block';
+    // (opacity 0) until the first real mousemove. Use a class (not inline
+    // display) so the stylesheet's display:flex for .is-view wins and the
+    // "View" label stays centered — an inline display:block overrode it.
+    dot.classList.add('is-active');
     dot.style.opacity = '0';
 
     let targetX = window.innerWidth / 2;
