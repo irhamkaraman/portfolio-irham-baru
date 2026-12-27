@@ -11,16 +11,16 @@
 <article class="max-w-4xl mx-auto px-4 sm:px-6 pt-20 md:pt-28 pb-24 md:pb-32">
     {{-- Breadcrumb --}}
     <nav class="eyebrow !tracking-[0.14em] text-muted-foreground mb-10" aria-label="Breadcrumb">
-        <a href="{{ route('home') }}" class="hover:text-primary">Home</a>
+        <a data-cursor="small" href="{{ route('home') }}" class="hover:text-primary">Home</a>
         <span class="mx-2">/</span>
-        <a href="{{ route('public.projects') }}" class="hover:text-primary">Projects</a>
+        <a data-cursor="small" href="{{ route('public.projects') }}" class="hover:text-primary">Projects</a>
         <span class="mx-2">/</span>
         <span class="text-primary">{{ $portfolio->title }}</span>
     </nav>
 
     <header class="mb-12">
         <p class="eyebrow mb-5">{{ $categoryName }}</p>
-        <h1 class="font-display text-[clamp(36px,6vw,80px)] leading-[0.95] text-foreground">{{ $portfolio->title }}</h1>
+        <h1 data-cursor="blend" class="font-display text-[clamp(36px,6vw,80px)] leading-[0.95] text-foreground">{{ $portfolio->title }}</h1>
     </header>
 
     <div class="aspect-[4/3] overflow-hidden rounded-2xl border border-line bg-card mb-12">
@@ -40,10 +40,10 @@
 
     @if ($portfolio->url)
         <div class="mt-12 flex flex-wrap gap-4">
-            <a href="{{ $portfolio->url }}" target="_blank" rel="noopener noreferrer" class="btn-coral">
+            <a href="{{ $portfolio->url }}" data-magnetic target="_blank" rel="noopener noreferrer" class="btn-coral">
                 <i data-lucide="external-link" class="w-4 h-4"></i> Visit Project
             </a>
-            <a href="{{ route('public.projects') }}" class="btn-black">
+            <a href="{{ route('public.projects') }}" data-magnetic class="btn-black">
                 <i data-lucide="arrow-left" class="w-4 h-4"></i> Back
             </a>
         </div>

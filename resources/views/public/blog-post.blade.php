@@ -10,9 +10,9 @@
 <article class="max-w-3xl mx-auto px-4 sm:px-6 pt-20 md:pt-28 pb-24 md:pb-32">
     {{-- Breadcrumb --}}
     <nav class="eyebrow !tracking-[0.14em] text-muted-foreground mb-10" aria-label="Breadcrumb">
-        <a href="{{ route('home') }}" class="hover:text-primary">Home</a>
+        <a data-cursor="small" href="{{ route('home') }}" class="hover:text-primary">Home</a>
         <span class="mx-2">/</span>
-        <a href="{{ route('public.blog') }}" class="hover:text-primary">Blog</a>
+        <a data-cursor="small" href="{{ route('public.blog') }}" class="hover:text-primary">Blog</a>
         <span class="mx-2">/</span>
         <span class="text-primary">{{ \Illuminate\Support\Str::limit($post->title, 30) }}</span>
     </nav>
@@ -21,7 +21,7 @@
         <p class="eyebrow !tracking-[0.14em] text-muted-foreground mb-5">
             {{ \Carbon\Carbon::parse($post->published_at)->translatedFormat('d F Y') }}
         </p>
-        <h1 class="font-display text-[clamp(30px,5vw,56px)] leading-[1.05] text-foreground">{{ $post->title }}</h1>
+        <h1 data-cursor="blend" class="font-display text-[clamp(30px,5vw,56px)] leading-[1.05] text-foreground">{{ $post->title }}</h1>
         <p class="text-muted-foreground mt-6 text-lg leading-relaxed">{{ $post->description }}</p>
     </header>
 
@@ -38,7 +38,7 @@
     </div>
 
     <div class="mt-16 border-t border-line pt-10">
-        <a href="{{ route('public.blog') }}" class="btn-black">
+        <a href="{{ route('public.blog') }}" data-magnetic class="btn-black">
             <i data-lucide="arrow-left" class="w-4 h-4"></i> All Articles
         </a>
     </div>

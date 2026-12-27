@@ -45,11 +45,11 @@
                 @endphp
                 @foreach ($nav as $item)
                     <a href="{{ route($item['route']) }}"
-                       class="eyebrow !tracking-[0.18em] hover:text-primary transition-colors {{ $current === route($item['route']) ? 'text-primary' : 'text-muted-foreground' }}">
+                       data-cursor="small" class="eyebrow !tracking-[0.18em] hover:text-primary transition-colors {{ $current === route($item['route']) ? 'text-primary' : 'text-muted-foreground' }}">
                         {{ $item['label'] }}
                     </a>
                 @endforeach
-                <a href="{{ route('public.contact') }}" class="btn-coral !py-2.5 !px-5 !text-sm">
+                <a href="{{ route('public.contact') }}" data-magnetic class="btn-coral !py-2.5 !px-5 !text-sm">
                     Contact
                 </a>
             </nav>
@@ -100,22 +100,22 @@
             </p>
             <nav class="flex items-center gap-6" aria-label="Navigasi sosial">
                 @if ($user->email)
-                    <a href="mailto:{{ $user->email }}" class="eyebrow !tracking-[0.14em] hover:text-primary transition-colors" title="Email">
+                    <a href="mailto:{{ $user->email }}" data-cursor="small" data-magnetic class="eyebrow !tracking-[0.14em] hover:text-primary transition-colors" title="Email">
                         <i data-lucide="mail" class="w-4 h-4"></i>
                     </a>
                 @endif
                 @if ($user->github)
-                    <a href="{{ $user->github }}" target="_blank" rel="noopener noreferrer" class="eyebrow !tracking-[0.14em] hover:text-primary transition-colors" title="GitHub">
+                    <a href="{{ $user->github }}" data-cursor="small" data-magnetic target="_blank" rel="noopener noreferrer" class="eyebrow !tracking-[0.14em] hover:text-primary transition-colors" title="GitHub">
                         <i data-lucide="github" class="w-4 h-4"></i>
                     </a>
                 @endif
                 @if ($user->linkedin)
-                    <a href="{{ $user->linkedin }}" target="_blank" rel="noopener noreferrer" class="eyebrow !tracking-[0.14em] hover:text-primary transition-colors" title="LinkedIn">
+                    <a href="{{ $user->linkedin }}" data-cursor="small" data-magnetic target="_blank" rel="noopener noreferrer" class="eyebrow !tracking-[0.14em] hover:text-primary transition-colors" title="LinkedIn">
                         <i data-lucide="linkedin" class="w-4 h-4"></i>
                     </a>
                 @endif
                 @if ($user->instagram)
-                    <a href="{{ $user->instagram }}" target="_blank" rel="noopener noreferrer" class="eyebrow !tracking-[0.14em] hover:text-primary transition-colors" title="Instagram">
+                    <a href="{{ $user->instagram }}" data-cursor="small" data-magnetic target="_blank" rel="noopener noreferrer" class="eyebrow !tracking-[0.14em] hover:text-primary transition-colors" title="Instagram">
                         <i data-lucide="instagram" class="w-4 h-4"></i>
                     </a>
                 @endif

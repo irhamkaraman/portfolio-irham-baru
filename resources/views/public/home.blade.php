@@ -24,7 +24,7 @@
 
         {{-- Name first line — behind portrait (z-0) --}}
         <div class="hero-name-layer mt-6">
-            <span class="hero-name reveal-name"><span>{{ $nameFirst }}</span></span>
+            <span data-cursor="blend" class="hero-name reveal-name"><span>{{ $nameFirst }}</span></span>
         </div>
 
         {{-- Portrait — center, overlaps name (z-10) --}}
@@ -39,7 +39,7 @@
 
         {{-- Name second line — in front of portrait (z-20) --}}
         <div class="hero-name-front flex justify-end -mt-[6vw] md:-mt-[8vw]">
-            <span class="hero-name reveal-name" style="animation-delay:0.15s"><span>{{ $nameLast }}</span></span>
+            <span data-cursor="blend" class="hero-name reveal-name" style="animation-delay:0.15s"><span>{{ $nameLast }}</span></span>
         </div>
 
         {{-- Positioning statement from $user->about (first line, sanitized) --}}
@@ -47,7 +47,7 @@
             <p class="text-muted-foreground text-base md:text-lg leading-relaxed">
                 {{ \Illuminate\Support\Str::limit(strip_tags($user->about), 140) }}
             </p>
-            <a href="{{ route('public.contact') }}" class="btn-coral mt-8">
+            <a href="{{ route('public.contact') }}" data-magnetic class="btn-coral mt-8">
                 Let's talk <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>
         </div>
@@ -75,7 +75,7 @@
 {{-- 3. SERVICES / WHAT I DO — grid bersih, index coral --}}
 <section class="max-w-6xl mx-auto px-4 sm:px-6 py-24 md:py-32" aria-labelledby="services-heading">
     <div class="flex items-end justify-between mb-14">
-        <h2 id="services-heading" class="font-display text-[clamp(30px,4vw,56px)] leading-tight text-foreground">What I do</h2>
+        <h2 id="services-heading" data-cursor="blend" class="font-display text-[clamp(30px,4vw,56px)] leading-tight text-foreground">What I do</h2>
         <span class="eyebrow text-muted-foreground">{{ str_pad($services->count(), 2, '0', STR_PAD_LEFT) }}</span>
     </div>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-14">
@@ -100,14 +100,14 @@
 <section class="border-t border-line py-24 md:py-32" aria-labelledby="work-heading">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="flex items-end justify-between mb-14">
-            <h2 id="work-heading" class="font-display text-[clamp(30px,4vw,56px)] leading-tight text-foreground">Selected Work</h2>
-            <a href="{{ route('public.projects') }}" class="eyebrow hover:text-primary transition-colors flex items-center gap-1">
+            <h2 id="work-heading" data-cursor="blend" class="font-display text-[clamp(30px,4vw,56px)] leading-tight text-foreground">Selected Work</h2>
+            <a href="{{ route('public.projects') }}" data-cursor="small" data-magnetic class="eyebrow hover:text-primary transition-colors flex items-center gap-1">
                 View all projects <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
             </a>
         </div>
         <div class="grid md:grid-cols-2 gap-8">
             @forelse ($portfolios->take(4) as $portfolio)
-                <a href="{{ route('public.project', $portfolio) }}" class="project-card group block reveal-editorial">
+                <a href="{{ route('public.project', $portfolio) }}" data-cursor="view" class="project-card group block reveal-editorial">
                     <div class="aspect-[4/3] overflow-hidden bg-card rounded-2xl border border-line">
                         <img src="{{ asset('storage/portfolio/' . $portfolio->image) }}"
                              alt="{{ $portfolio->title }}"
@@ -132,12 +132,12 @@
 {{-- 5. EXPERIENCE & RESUME ROWS --}}
 <section class="border-t border-line py-24 md:py-32" aria-labelledby="experience-heading">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <h2 id="experience-heading" class="font-display text-[clamp(30px,4vw,56px)] leading-tight text-foreground mb-14">Experience &amp; Resume</h2>
+        <h2 id="experience-heading" class="font-display text-[clamp(30px,4vw,56px)] leading-tight text-foreground mb-14" data-cursor="blend">Experience &amp; Resume</h2>
         <div class="space-y-0">
             @forelse ($experiences as $exp)
                 <a href="{{ route('public.about') }}" class="row-link group flex items-center justify-between gap-6 border-t border-line py-8 reveal-editorial">
                     <div class="row-text transition-transform">
-                        <h3 class="font-display text-lg md:text-2xl text-foreground">{{ $exp->title }}</h3>
+                        <h3 data-cursor="blend" class="font-display text-lg md:text-2xl text-foreground">{{ $exp->title }}</h3>
                         <p class="text-muted-foreground mt-2 line-clamp-2 max-w-xl">{{ $exp->description }}</p>
                     </div>
                     <div class="flex items-center gap-6 shrink-0">
@@ -150,7 +150,7 @@
             @endforelse
         </div>
         <div class="mt-8">
-            <a href="{{ route('public.about') }}" class="eyebrow hover:text-primary transition-colors flex items-center gap-1">
+            <a href="{{ route('public.about') }}" class="eyebrow hover:text-primary transition-colors flex items-center gap-1" data-cursor="small">
                 Full resume <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
             </a>
         </div>
@@ -161,8 +161,8 @@
 <section class="border-t border-line py-24 md:py-32" aria-labelledby="writing-heading">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <div class="flex items-end justify-between mb-14">
-            <h2 id="writing-heading" class="font-display text-[clamp(30px,4vw,56px)] leading-tight text-foreground">Selected Writing</h2>
-            <a href="{{ route('public.blog') }}" class="eyebrow hover:text-primary transition-colors flex items-center gap-1">
+            <h2 id="writing-heading" data-cursor="blend" class="font-display text-[clamp(30px,4vw,56px)] leading-tight text-foreground">Selected Writing</h2>
+            <a href="{{ route('public.blog') }}" data-cursor="small" class="eyebrow hover:text-primary transition-colors flex items-center gap-1">
                 All articles <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
             </a>
         </div>
@@ -170,7 +170,7 @@
             @forelse ($blogs->take(4) as $post)
                 <a href="{{ route('public.blog-post', $post) }}" class="row-link group flex items-center justify-between gap-6 border-t border-line py-7 reveal-editorial">
                     <div class="row-text transition-transform">
-                        <h3 class="font-display text-lg md:text-xl text-foreground">{{ $post->title }}</h3>
+                        <h3 data-cursor="blend" class="font-display text-lg md:text-xl text-foreground">{{ $post->title }}</h3>
                         <p class="text-muted-foreground mt-1.5 line-clamp-1 max-w-xl">{{ $post->description }}</p>
                     </div>
                     <div class="flex items-center gap-6 shrink-0">
@@ -222,11 +222,11 @@
         </div>
         <div class="reveal-editorial">
             <p class="eyebrow mb-4">About</p>
-            <h2 id="bio-heading" class="font-display text-[clamp(30px,4vw,48px)] leading-tight text-foreground mb-6">A bit about me</h2>
+            <h2 id="bio-heading" data-cursor="blend" class="font-display text-[clamp(30px,4vw,48px)] leading-tight text-foreground mb-6">A bit about me</h2>
             <div class="prose-editorial text-muted-foreground">
                 {!! \App\Support\HtmlSanitizer::clean($user->about) !!}
             </div>
-            <a href="{{ route('public.about') }}" class="eyebrow hover:text-primary transition-colors flex items-center gap-1 mt-8">
+            <a href="{{ route('public.about') }}" class="eyebrow hover:text-primary transition-colors flex items-center gap-1" data-cursor="small">
                 More about me <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
             </a>
         </div>
@@ -237,11 +237,11 @@
 <section class="bg-primary text-primary-foreground py-24 md:py-32" aria-labelledby="cta-heading">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
         <p class="eyebrow !text-primary-foreground/80 mb-6">Get in touch</p>
-        <h2 id="cta-heading" class="font-display text-[clamp(36px,6vw,96px)] leading-[0.95] tracking-tight text-primary-foreground">
+        <h2 id="cta-heading" class="font-display text-[clamp(36px,6vw,96px)] leading-[0.95] tracking-tight text-primary-foreground" data-cursor="blend">
             Let's build<br>something sharp.
         </h2>
         <div class="mt-12 flex flex-wrap items-center gap-6">
-            <a href="{{ route('public.contact') }}" class="btn-black !text-sm">
+            <a href="{{ route('public.contact') }}" data-magnetic class="btn-black !text-sm">
                 Start a project <i data-lucide="arrow-right" class="w-4 h-4"></i>
             </a>
             <a href="mailto:{{ $user->email }}" class="eyebrow !text-primary-foreground hover:underline">

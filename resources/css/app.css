@@ -599,7 +599,14 @@ body[data-snow="off"] .snow-layer {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
 }
 
-/* Cursor dot (desktop only) */
+/* ============================================================
+   CUSTOM CURSOR — multi-state (desktop, fine pointer only)
+   Default: 10px coral dot · .is-view: 68px coral "View" pill
+   .is-blend: 72px white circle, mix-blend difference (invert text)
+   .is-small: 24px coral outline (small links/buttons)
+   pointer-events:none + z-index:9999 → never blocks clicks/text.
+   Hidden pre-JS via display:none; JS sets display:block on init.
+   ============================================================ */
 [data-design="editorial"] .coral-cursor-dot {
     position: fixed;
     top: 0;
@@ -611,34 +618,76 @@ body[data-snow="off"] .snow-layer {
     pointer-events: none;
     z-index: 9999;
     transform: translate(-50%, -50%);
-    transition: width 0.25s ease, height 0.25s ease, opacity 0.25s ease;
+    transition: width 0.25s ease, height 0.25s ease, opacity 0.25s ease,
+                background 0.25s ease, border 0.25s ease;
     mix-blend-mode: normal;
     display: none;
+    will-change: transform, width, height;
 }
-[data-design="editorial"] .coral-cursor-dot.is-large {
-    width: 64px;
-    height: 64px;
+/* View pill — coral circle with "View" label (project cards) */
+[data-design="editorial"] .coral-cursor-dot.is-view {
+    width: 68px;
+    height: 68px;
     display: flex;
     align-items: center;
     justify-content: center;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    mix-blend-mode: normal;
+}
+/* Blend — big white circle, mix-blend difference inverts text below */
+[data-design="editorial"] .coral-cursor-dot.is-blend {
+    width: 72px;
+    height: 72px;
+    background: #FFFFFF;
+    color: #000000;
+    mix-blend-mode: difference;
+}
+/* Small — thin coral outline for small links/buttons */
+[data-design="editorial"] .coral-cursor-dot.is-small {
+    width: 24px;
+    height: 24px;
+    background: transparent;
+    border: 1.5px solid var(--primary);
+    mix-blend-mode: normal;
+}
+[data-design="editorial"] .coral-cursor-dot::after {
+    content: "View";
+    display: none;
     font-family: "Inter", sans-serif;
     font-size: 11px;
     font-weight: 500;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--primary-foreground);
+    color: inherit;
+    line-height: 1;
 }
-[data-design="editorial"] .coral-cursor-dot::after {
-    content: "View";
-    display: none;
-}
-[data-design="editorial"] .coral-cursor-dot.is-large::after {
+[data-design="editorial"] .coral-cursor-dot.is-view::after {
     display: block;
 }
 @media (pointer: coarse) {
     [data-design="editorial"] .coral-cursor-dot {
         display: none !important;
     }
+}
+
+/* ============================================================
+   MAGNETIC — subtle pull toward cursor (max ~10px X/Y)
+   JS drives transform via rAF lerp (translate3d), so we DROP the
+   CSS transform transition here to avoid jitter; return is also
+   lerped in JS (cubic-bezier feel). Only on [data-magnetic].
+   ============================================================ */
+[data-design="editorial"] .magnetic {
+    will-change: transform;
+    transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+/* Magnetic elements must NOT transition transform — JS drives it per-frame
+   via rAF lerp. A 0.25s transform transition (inherited from .btn-coral/
+   .btn-black) would add constant lag to every frame. .magnetic:hover ties
+   .btn-*:hover specificity and wins by order (declared later). */
+[data-design="editorial"] .magnetic,
+[data-design="editorial"] .magnetic:hover {
+    transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
 }
 
 /* Editorial mobile menu overlay — fullscreen black.

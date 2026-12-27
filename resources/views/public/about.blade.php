@@ -20,24 +20,24 @@
         </div>
         <div class="reveal-editorial is-visible">
             <p class="eyebrow mb-4">About me</p>
-            <h1 id="about-heading" class="font-display text-[clamp(36px,5vw,64px)] leading-[0.95] text-foreground">{{ $cleanName }}</h1>
+            <h1 id="about-heading" data-cursor="blend" class="font-display text-[clamp(36px,5vw,64px)] leading-[0.95] text-foreground">{{ $cleanName }}</h1>
             <p class="eyebrow !tracking-[0.14em] text-muted-foreground mt-4">Web Developer · {{ $user->address }}</p>
             <div class="prose-editorial text-muted-foreground mt-8">
                 {!! \App\Support\HtmlSanitizer::clean($user->about) !!}
             </div>
             <div class="flex flex-wrap gap-3 mt-8">
                 @if ($user->github)
-                    <a href="{{ $user->github }}" target="_blank" rel="noopener noreferrer" class="btn-black !py-2.5 !px-5 !text-xs flex items-center gap-2">
+                    <a href="{{ $user->github }}" data-magnetic target="_blank" rel="noopener noreferrer" class="btn-black !py-2.5 !px-5 !text-xs flex items-center gap-2">
                         <i data-lucide="github" class="w-4 h-4"></i> GitHub
                     </a>
                 @endif
                 @if ($user->linkedin)
-                    <a href="{{ $user->linkedin }}" target="_blank" rel="noopener noreferrer" class="btn-black !py-2.5 !px-5 !text-xs flex items-center gap-2">
+                    <a href="{{ $user->linkedin }}" data-magnetic target="_blank" rel="noopener noreferrer" class="btn-black !py-2.5 !px-5 !text-xs flex items-center gap-2">
                         <i data-lucide="linkedin" class="w-4 h-4"></i> LinkedIn
                     </a>
                 @endif
                 @if ($user->instagram)
-                    <a href="{{ $user->instagram }}" target="_blank" rel="noopener noreferrer" class="btn-black !py-2.5 !px-5 !text-xs flex items-center gap-2">
+                    <a href="{{ $user->instagram }}" data-magnetic target="_blank" rel="noopener noreferrer" class="btn-black !py-2.5 !px-5 !text-xs flex items-center gap-2">
                         <i data-lucide="instagram" class="w-4 h-4"></i> Instagram
                     </a>
                 @endif
@@ -49,7 +49,7 @@
 {{-- Skills — coral thin bars --}}
 <section class="border-t border-line py-20 md:py-24" aria-labelledby="about-skills-heading">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <h2 id="about-skills-heading" class="font-display text-[clamp(30px,4vw,48px)] text-foreground mb-12">Skills</h2>
+        <h2 id="about-skills-heading" data-cursor="blend" class="font-display text-[clamp(30px,4vw,48px)] text-foreground mb-12">Skills</h2>
         <div class="grid md:grid-cols-2 gap-x-12 gap-y-8">
             @forelse ($skills as $skill)
                 <div class="reveal-editorial">
@@ -71,7 +71,7 @@
 {{-- Timeline: Education + Experience --}}
 <section class="border-t border-line py-20 md:py-24" aria-labelledby="timeline-heading">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <h2 id="timeline-heading" class="font-display text-[clamp(30px,4vw,48px)] text-foreground mb-12">Resume</h2>
+        <h2 id="timeline-heading" data-cursor="blend" class="font-display text-[clamp(30px,4vw,48px)] text-foreground mb-12">Resume</h2>
         <div class="grid md:grid-cols-2 gap-12">
             {{-- Education --}}
             <div>

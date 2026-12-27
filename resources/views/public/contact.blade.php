@@ -9,7 +9,7 @@
 @section('content')
 <section class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 md:pt-28 pb-24 md:pb-32">
     <p class="eyebrow mb-4">Contact</p>
-    <h1 class="font-display text-[clamp(40px,6vw,88px)] leading-[0.95] text-foreground">Let's talk</h1>
+    <h1 data-cursor="blend" class="font-display text-[clamp(40px,6vw,88px)] leading-[0.95] text-foreground">Let's talk</h1>
     <p class="text-muted-foreground mt-6 max-w-xl text-lg">Punya pertanyaan atau ingin bekerja sama? Kirim pesan.</p>
 
     <div class="grid md:grid-cols-5 gap-12 mt-16">
@@ -17,13 +17,13 @@
         <div class="md:col-span-2 space-y-10">
             <div class="border-t border-line pt-8">
                 <p class="eyebrow mb-3">Email</p>
-                <a href="mailto:{{ $user->email }}" class="font-display text-lg text-foreground hover:text-primary break-all">{{ $user->email }}</a>
+                <a href="mailto:{{ $user->email }}" data-cursor="small" class="font-display text-lg text-foreground hover:text-primary break-all">{{ $user->email }}</a>
             </div>
             @if ($user->whatsapp)
             <div class="border-t border-line pt-8">
                 <p class="eyebrow mb-3">WhatsApp</p>
                 <a href="https://wa.me/{{ preg_replace('/\D/', '', $user->whatsapp) }}" target="_blank" rel="noopener noreferrer"
-                   class="font-display text-lg text-foreground hover:text-primary">{{ $user->whatsapp }}</a>
+                   data-cursor="small" class="font-display text-lg text-foreground hover:text-primary">{{ $user->whatsapp }}</a>
             </div>
             @endif
             <div class="border-t border-line pt-8">
@@ -32,17 +32,17 @@
             </div>
             <div class="border-t border-line pt-8 flex gap-4">
                 @if ($user->github)
-                    <a href="{{ $user->github }}" target="_blank" rel="noopener noreferrer" class="text-muted-foreground hover:text-primary transition-colors" title="GitHub">
+                    <a href="{{ $user->github }}" data-cursor="small" target="_blank" rel="noopener noreferrer" class="text-muted-foreground hover:text-primary transition-colors" title="GitHub">
                         <i data-lucide="github" class="w-5 h-5"></i>
                     </a>
                 @endif
                 @if ($user->linkedin)
-                    <a href="{{ $user->linkedin }}" target="_blank" rel="noopener noreferrer" class="text-muted-foreground hover:text-primary transition-colors" title="LinkedIn">
+                    <a href="{{ $user->linkedin }}" data-cursor="small" target="_blank" rel="noopener noreferrer" class="text-muted-foreground hover:text-primary transition-colors" title="LinkedIn">
                         <i data-lucide="linkedin" class="w-5 h-5"></i>
                     </a>
                 @endif
                 @if ($user->instagram)
-                    <a href="{{ $user->instagram }}" target="_blank" rel="noopener noreferrer" class="text-muted-foreground hover:text-primary transition-colors" title="Instagram">
+                    <a href="{{ $user->instagram }}" data-cursor="small" target="_blank" rel="noopener noreferrer" class="text-muted-foreground hover:text-primary transition-colors" title="Instagram">
                         <i data-lucide="instagram" class="w-5 h-5"></i>
                     </a>
                 @endif

@@ -325,7 +325,13 @@ if (document.readyState === 'loading') {
    ============================================================ */
 const isEditorial = () => document.documentElement.getAttribute('data-design') === 'editorial';
 
-/* --- Coral cursor dot (desktop only, spring lerp) --- */
+/* --- Coral cursor dot (desktop only, multi-state, spring lerp) ---
+   States driven by data-cursor on hovered element:
+     data-cursor="blend"  -> .is-blend (72px white, mix-blend difference)
+     data-cursor="view"   -> .is-view  (68px coral "View" pill)
+     data-cursor="small"  -> .is-small (24px coral outline)
+   Delegated mouseover/mouseout so it works on every public page
+   without per-element wiring. 100% CSP-safe (no eval). */
 (function initCoralCursor() {
     if (!isEditorial()) return;
     const dot = document.querySelector('.coral-cursor-dot');
@@ -333,11 +339,26 @@ const isEditorial = () => document.documentElement.getAttribute('data-design') =
     if (window.matchMedia('(pointer: coarse)').matches) return;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+    // Reveal the dot (CSS hides it pre-JS via display:none) and start hidden
+    // (opacity 0) until the first real mousemove.
+    dot.style.display = 'block';
+    dot.style.opacity = '0';
+
     let targetX = window.innerWidth / 2;
     let targetY = window.innerHeight / 2;
     let curX = targetX;
     let curY = targetY;
     let raf = null;
+    let currentState = null;
+
+    const STATE_CLASS = { blend: 'is-blend', view: 'is-view', small: 'is-small' };
+
+    function setState(state) {
+        if (state === currentState) return;
+        if (currentState) dot.classList.remove(STATE_CLASS[currentState]);
+        if (state && STATE_CLASS[state]) dot.classList.add(STATE_CLASS[state]);
+        currentState = state;
+    }
 
     document.addEventListener('mousemove', (e) => {
         targetX = e.clientX;
@@ -345,6 +366,16 @@ const isEditorial = () => document.documentElement.getAttribute('data-design') =
         dot.style.opacity = '1';
         if (!raf) raf = requestAnimationFrame(loop);
     }, { passive: true });
+
+    // Delegated state: find nearest [data-cursor] from the target
+    document.addEventListener('mouseover', (e) => {
+        const el = e.target.closest && e.target.closest('[data-cursor]');
+        setState(el ? el.dataset.cursor : null);
+    });
+    document.addEventListener('mouseout', (e) => {
+        const el = e.target.closest && e.target.closest('[data-cursor]');
+        if (el && !el.contains(e.relatedTarget)) setState(null);
+    });
 
     function loop() {
         curX += (targetX - curX) * 0.18; // lerp
@@ -356,13 +387,48 @@ const isEditorial = () => document.documentElement.getAttribute('data-design') =
             : null;
     }
 
-    // Hover on project cards -> enlarge to "View" badge
-    document.querySelectorAll('.project-card').forEach((card) => {
-        card.addEventListener('mouseenter', () => dot.classList.add('is-large'));
-        card.addEventListener('mouseleave', () => dot.classList.remove('is-large'));
-    });
-
     document.addEventListener('mouseleave', () => { dot.style.opacity = '0'; });
+})();
+
+/* --- Magnetic effect — subtle pull toward cursor (max ~10px X/Y).
+   Vanilla JS + rAF lerp. Only on [data-magnetic]. CSP-safe. --- */
+(function initMagnetic() {
+    if (!isEditorial()) return;
+    if (window.matchMedia('(pointer: coarse)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    document.querySelectorAll('[data-magnetic]').forEach((el) => {
+        let raf = null;
+        let targetDX = 0;
+        let targetDY = 0;
+        let curDX = 0;
+        let curDY = 0;
+
+        el.addEventListener('mousemove', (e) => {
+            const r = el.getBoundingClientRect();
+            // Offset from center, clamped to ±10px
+            const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+            const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+            targetDX = Math.max(-10, Math.min(10, dx * 10));
+            targetDY = Math.max(-10, Math.min(10, dy * 10));
+            if (!raf) raf = requestAnimationFrame(step);
+        });
+
+        el.addEventListener('mouseleave', () => {
+            targetDX = 0;
+            targetDY = 0;
+            if (!raf) raf = requestAnimationFrame(step);
+        });
+
+        function step() {
+            curDX += (targetDX - curDX) * 0.2;
+            curDY += (targetDY - curDY) * 0.2;
+            el.style.transform = `translate3d(${curDX.toFixed(2)}px, ${curDY.toFixed(2)}px, 0)`;
+            raf = (Math.abs(targetDX - curDX) > 0.1 || Math.abs(targetDY - curDY) > 0.1)
+                ? requestAnimationFrame(step)
+                : null;
+        }
+    });
 })();
 
 /* --- Infinite logo marquee — duplicate content for seamless loop --- */
