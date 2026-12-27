@@ -671,6 +671,20 @@ body[data-snow="off"] .snow-layer {
     }
 }
 
+/* Hide the native OS cursor wherever the custom dot is active so the
+   user sees ONLY the dot/pill — never both (which caused the "VIEW"
+   pill to appear offset from the visible arrow). Scoped to editorial,
+   gated to fine pointers + motion allowed, matching the JS gates.
+   Links/buttons reset cursor to pointer by UA default, so list them
+   explicitly. Form fields keep their native text cursor (caret). */
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    [data-design="editorial"],
+    [data-design="editorial"] :is(a, button, [role="button"], .project-card,
+                                  [data-cursor], [data-magnetic]) {
+        cursor: none !important;
+    }
+}
+
 /* ============================================================
    MAGNETIC — subtle pull toward cursor (max ~10px X/Y)
    JS drives transform via rAF lerp (translate3d), so we DROP the

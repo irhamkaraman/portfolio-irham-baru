@@ -349,6 +349,7 @@ const isEditorial = () => document.documentElement.getAttribute('data-design') =
     let curX = targetX;
     let curY = targetY;
     let raf = null;
+    let lastT = null;
     let currentState = null;
 
     const STATE_CLASS = { blend: 'is-blend', view: 'is-view', small: 'is-small' };
@@ -377,14 +378,22 @@ const isEditorial = () => document.documentElement.getAttribute('data-design') =
         if (el && !el.contains(e.relatedTarget)) setState(null);
     });
 
-    function loop() {
-        curX += (targetX - curX) * 0.18; // lerp
-        curY += (targetY - curY) * 0.18;
+    function loop(now) {
+        // Frame-rate-independent exponential smoothing (lerp): the old fixed
+        // 0.18 lerp trailed up to ~360px behind during fast flicks. This
+        // converges at the same rate regardless of display refresh, so the
+        // pill tracks the cursor closely but still eases in/out smoothly.
+        if (lastT === null) lastT = now;
+        const dt = Math.min(0.05, (now - lastT) / 1000); // clamp to 50ms
+        lastT = now;
+        const a = 1 - Math.pow(1 - 0.35, dt * 60);
+        curX += (targetX - curX) * a;
+        curY += (targetY - curY) * a;
         dot.style.left = `${curX}px`;
         dot.style.top = `${curY}px`;
         raf = (Math.abs(targetX - curX) > 0.5 || Math.abs(targetY - curY) > 0.5)
             ? requestAnimationFrame(loop)
-            : null;
+            : (lastT = null, null);
     }
 
     document.addEventListener('mouseleave', () => { dot.style.opacity = '0'; });
