@@ -32,7 +32,7 @@
                             <td class="px-5 py-4">
                                 <div class="flex items-center justify-end gap-2">
                                     <x-admin.button href="{{ route('category.edit', $category->id) }}" variant="ghost" icon="pencil" size="sm">Edit</x-admin.button>
-                                    <x-admin.delete-modal id="category-{{ $category->id }}" :action="route('category.delete', $category->id)" message="Hapus kategori &quot;{{ $category->name }}&quot;? Portfolio terkait akan ikut terhapus." />
+                                    <x-admin.delete-modal id="category-{{ $category->id }}" :action="route('category.delete', $category->id)" :message="'Hapus kategori ' . chr(34) . $category->name . chr(34) . '? Portfolio terkait akan ikut terhapus.'" />
                                 </div>
                             </td>
                         </tr>

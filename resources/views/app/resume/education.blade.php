@@ -31,7 +31,7 @@
                             <td class="px-5 py-4">
                                 <div class="flex items-center justify-end gap-2">
                                     <x-admin.button href="{{ route('education.edit', $education->id) }}" variant="ghost" icon="pencil" size="sm">Edit</x-admin.button>
-                                    <x-admin.delete-modal id="edu-{{ $education->id }}" :action="route('education.delete', $education->id)" message="Hapus riwayat pendidikan &quot;{{ $education->school }}&quot;?" />
+                                    <x-admin.delete-modal id="edu-{{ $education->id }}" :action="route('education.delete', $education->id)" :message="'Hapus riwayat pendidikan ' . chr(34) . $education->school . chr(34) . '?'" />
                                 </div>
                             </td>
                         </tr>

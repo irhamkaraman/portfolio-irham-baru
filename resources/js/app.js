@@ -84,101 +84,223 @@ window.toggleSnow = function () {
 
 /* ============================================================
    IMAGE CROPPER — Cropper.js by ratio (admin uploads)
+   Vanilla JS + data-* attributes. 100% CSP-safe (no eval, no Alpine).
+   Works for every [data-cropper] block on the page (7 upload forms).
    ============================================================ */
-document.addEventListener('alpine:init', () => {
-    Alpine.data('imageCropper', (config) => ({
-        ratio: config.ratio || '4/3',
-        name: config.name || 'image',
-        current: config.current || '',
-        previewUrl: '',
-        cropSrc: '',
-        modalOpen: false,
-        serverError: '',
-        cropper: null,
+(function initImageCropper() {
+    function ratioNum(ratioStr) {
+        const parts = String(ratioStr).split('/').map((p) => parseFloat(p));
+        if (parts.length === 2 && parts[0] > 0 && parts[1] > 0) return parts[0] / parts[1];
+        return 4 / 3;
+    }
 
-        init() {
-            if (this.current) this.previewUrl = this.current;
-        },
+    document.querySelectorAll('[data-cropper]').forEach((root) => {
+        const input = root.querySelector('[data-cropper-input]');
+        const trigger = root.querySelector('[data-cropper-trigger]');
+        const placeholder = root.querySelector('[data-cropper-placeholder]');
+        const preview = root.querySelector('[data-cropper-preview]');
+        const actions = root.querySelector('[data-cropper-actions]');
+        const errorEl = root.querySelector('[data-cropper-error]');
+        const modal = root.querySelector('[data-cropper-modal]');
+        const backdrop = root.querySelector('[data-cropper-backdrop]');
+        const cropImg = root.querySelector('[data-cropper-image]');
+        const ratio = root.dataset.cropperRatio || '4/3';
+        const name = root.dataset.cropperName || 'image';
+        const current = root.dataset.cropperCurrent || '';
+        const aspect = ratioNum(ratio);
 
-        onFileChange(event) {
-            const file = event.target.files[0];
-            if (!file) return;
-            if (!file.type.startsWith('image/')) {
-                this.serverError = 'File harus berupa gambar.';
-                return;
-            }
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                this.previewUrl = e.target.result;
-                this.cropSrc = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        },
+        let cropper = null;
+        let currentSrc = '';   // dataURL yang sedang di-preview / di-crop
 
-        ratioNum() {
-            const parts = String(this.ratio).split('/').map((p) => parseFloat(p));
-            if (parts.length === 2 && parts[0] > 0 && parts[1] > 0) {
-                return parts[0] / parts[1];
-            }
-            return 4 / 3;
-        },
+        function showError(msg) {
+            if (!errorEl) return;
+            errorEl.textContent = msg;
+            errorEl.classList.remove('hidden');
+        }
+        function clearError() {
+            if (errorEl) { errorEl.textContent = ''; errorEl.classList.add('hidden'); }
+        }
 
-        openModal() {
-            this.modalOpen = true;
-            this.$nextTick(() => {
-                if (this.cropper) this.cropper.destroy();
-                if (this.$refs.cropImage && this.cropSrc) {
-                    this.cropper = new Cropper(this.$refs.cropImage, {
-                        aspectRatio: this.ratioNum(),
+        function showPreview(src) {
+            currentSrc = src;
+            if (preview) { preview.src = src; preview.classList.remove('hidden'); }
+            if (placeholder) placeholder.classList.add('hidden');
+            if (actions) actions.classList.remove('hidden');
+            clearError();
+        }
+
+        function clearPreview() {
+            currentSrc = '';
+            if (preview) { preview.removeAttribute('src'); preview.classList.add('hidden'); }
+            if (placeholder) placeholder.classList.remove('hidden');
+            if (actions) actions.classList.add('hidden');
+            if (input) input.value = '';
+            clearError();
+        }
+
+        function closeModal() {
+            if (modal) modal.classList.add('hidden');
+            if (cropper) { cropper.destroy(); cropper = null; }
+        }
+
+        function openModal() {
+            if (!cropImg || !currentSrc) return;
+            cropImg.src = currentSrc;
+            if (modal) modal.classList.remove('hidden');
+            // Cropper.js di-init setelah gambar dimuat & modal tampil
+            setTimeout(() => {
+                if (cropper) cropper.destroy();
+                if (typeof window.Cropper !== 'undefined' && cropImg) {
+                    cropper = new window.Cropper(cropImg, {
+                        aspectRatio: aspect,
                         viewMode: 1,
                         autoCropArea: 1.0,
                         responsive: true,
                         checkOrientation: false,
                     });
                 }
+            }, 50);
+        }
+
+        // -- Trigger: klik untuk buka file picker --
+        if (trigger) {
+            trigger.addEventListener('click', () => { if (input) input.click(); });
+        }
+
+        // -- Drag & drop file ke area trigger --
+        if (trigger) {
+            trigger.addEventListener('dragover', (e) => { e.preventDefault(); trigger.classList.add('border-ice'); });
+            trigger.addEventListener('dragleave', () => { trigger.classList.remove('border-ice'); });
+            trigger.addEventListener('drop', (e) => {
+                e.preventDefault();
+                trigger.classList.remove('border-ice');
+                const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+                if (file) handleFile(file);
             });
-        },
+        }
 
-        closeModal() {
-            this.modalOpen = false;
-            if (this.cropper) { this.cropper.destroy(); this.cropper = null; }
-        },
+        function handleFile(file) {
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showError('File harus berupa gambar.');
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => showPreview(e.target.result);
+            reader.readAsDataURL(file);
+        }
 
-        rotate(deg) {
-            if (this.cropper) this.cropper.rotate(deg);
-        },
-
-        applyCrop() {
-            if (!this.cropper) return;
-            const canvas = this.cropper.getCroppedCanvas({
-                maxWidth: 1600,
-                maxHeight: 1600,
-                fillColor: '#fff',
-                imageSmoothingEnabled: true,
-                imageSmoothingQuality: 'high',
+        // -- Input change --
+        if (input) {
+            input.addEventListener('change', (e) => {
+                const file = e.target.files && e.target.files[0];
+                if (file) handleFile(file);
             });
-            if (!canvas) return;
-            canvas.toBlob((blob) => {
-                if (!blob) return;
-                // Kirim blob ke input file (agar nama file tetap di-submit)
-                const file = new File([blob], `${this.name}-cropped-${Date.now()}.png`, { type: 'image/png' });
-                const dt = new DataTransfer();
-                dt.items.add(file);
-                this.$refs.fileInput.files = dt.files;
-                this.previewUrl = canvas.toDataURL('image/png');
-                this.closeModal();
-            }, 'image/png');
-        },
+        }
 
-        reset() {
-            this.previewUrl = '';
-            this.cropSrc = '';
-            this.serverError = '';
-            if (this.$refs.fileInput) this.$refs.fileInput.value = '';
-            if (this.cropper) { this.cropper.destroy(); this.cropper = null; }
-        },
-    }));
-});
+        // -- Crop & Sesuaikan --
+        const cropBtn = root.querySelector('[data-cropper-crop]');
+        if (cropBtn) cropBtn.addEventListener('click', openModal);
+
+        // -- Reset --
+        const resetBtn = root.querySelector('[data-cropper-reset]');
+        if (resetBtn) resetBtn.addEventListener('click', clearPreview);
+
+        // -- Modal: close / cancel / backdrop / escape --
+        const closeBtn = root.querySelector('[data-cropper-close]');
+        const cancelBtn = root.querySelector('[data-cropper-cancel]');
+        if (closeBtn) closeBtn.addEventListener('click', closeModal);
+        if (cancelBtn) cancelBtn.addEventListener('click', closeModal);
+        if (backdrop) backdrop.addEventListener('click', closeModal);
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal && !modal.classList.contains('hidden')) closeModal();
+        });
+
+        // -- Rotate & zoom --
+        root.querySelectorAll('[data-cropper-rotate]').forEach((btn) => {
+            btn.addEventListener('click', () => { if (cropper) cropper.rotate(parseFloat(btn.dataset.cropperRotate)); });
+        });
+        root.querySelectorAll('[data-cropper-zoom]').forEach((btn) => {
+            btn.addEventListener('click', () => { if (cropper) cropper.zoom(parseFloat(btn.dataset.cropperZoom)); });
+        });
+
+        // -- Terapkan (apply crop) --
+        const applyBtn = root.querySelector('[data-cropper-apply]');
+        if (applyBtn) {
+            applyBtn.addEventListener('click', () => {
+                if (!cropper) return;
+                const canvas = cropper.getCroppedCanvas({
+                    maxWidth: 1600,
+                    maxHeight: 1600,
+                    fillColor: '#fff',
+                    imageSmoothingEnabled: true,
+                    imageSmoothingQuality: 'high',
+                });
+                if (!canvas) return;
+                canvas.toBlob((blob) => {
+                    if (!blob) return;
+                    // Inject blob ke input file agar tetap di-submit (nama file baru)
+                    const file = new File([blob], `${name}-cropped-${Date.now()}.png`, { type: 'image/png' });
+                    try {
+                        const dt = new DataTransfer();
+                        dt.items.add(file);
+                        if (input) input.files = dt.files;
+                    } catch (_) {
+                        // Fallback jika DataTransfer tidak didukung
+                        showError('Browser tidak mendukung penyisipan file. Pilih file langsung.');
+                    }
+                    // Tampilkan hasil crop sebagai preview
+                    showPreview(canvas.toDataURL('image/png'));
+                    closeModal();
+                }, 'image/png');
+            });
+        }
+
+        // -- State awal: jika ada gambar existing (mode edit), tampilkan preview --
+        if (current) showPreview(current);
+    });
+})();
+
+/* ============================================================
+   DELETE MODAL — vanilla JS + data-* (100% CSP-safe, no eval)
+   Membaca message dari tombol (data-delete-message) lalu
+   menampilkannya via textContent (anti-XSS).
+   ============================================================ */
+(function initDeleteModal() {
+    document.querySelectorAll('[data-delete-open]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const targetId = btn.dataset.deleteTarget;
+            const message = btn.dataset.deleteMessage || '';
+            const modal = targetId ? document.getElementById(targetId) : null;
+            if (!modal) return;
+
+            const textEl = modal.querySelector('[data-delete-text]');
+            const titleEl = modal.querySelector('[data-delete-title]');
+            if (textEl) textEl.textContent = message;   // textContent = anti-XSS
+            if (titleEl) titleEl.textContent = titleEl.textContent; // title default, biarkan
+
+            modal.classList.remove('hidden');
+            modal.setAttribute('aria-hidden', 'false');
+        });
+
+        // Close handlers: semua [data-delete-close] di dalam modal
+        const modal = btn.dataset.deleteTarget ? document.getElementById(btn.dataset.deleteTarget) : null;
+        if (modal) {
+            modal.querySelectorAll('[data-delete-close]').forEach((el) => {
+                el.addEventListener('click', () => {
+                    modal.classList.add('hidden');
+                    modal.setAttribute('aria-hidden', 'true');
+                });
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+                    modal.classList.add('hidden');
+                    modal.setAttribute('aria-hidden', 'true');
+                }
+            });
+        }
+    });
+})();
 
 /* ============================================================
    LUCIDE — mount after DOM ready (called per-page after render)

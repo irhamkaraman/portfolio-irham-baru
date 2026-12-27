@@ -36,7 +36,7 @@
                             <td class="px-5 py-4">
                                 <div class="flex items-center justify-end gap-2">
                                     <x-admin.button href="{{ route('skills.edit', $skill->id) }}" variant="ghost" icon="pencil" size="sm">Edit</x-admin.button>
-                                    <x-admin.delete-modal id="skill-{{ $skill->id }}" :action="route('skills.delete', $skill->id)" message="Hapus skill &quot;{{ $skill->title }}&quot;?" />
+                                    <x-admin.delete-modal id="skill-{{ $skill->id }}" :action="route('skills.delete', $skill->id)" :message="'Hapus skill ' . chr(34) . $skill->title . chr(34) . '?'" />
                                 </div>
                             </td>
                         </tr>

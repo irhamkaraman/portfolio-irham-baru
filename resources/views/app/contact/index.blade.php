@@ -31,7 +31,7 @@
                             <td class="px-5 py-4 text-ink-soft max-w-md truncate">{{ $contact->message }}</td>
                             <td class="px-5 py-4">
                                 <div class="flex items-center justify-end">
-                                    <x-admin.delete-modal id="contact-{{ $contact->id }}" :action="route('contact.delete', $contact->id)" message="Hapus pesan dari &quot;{{ $contact->name }}&quot;?" />
+                                    <x-admin.delete-modal id="contact-{{ $contact->id }}" :action="route('contact.delete', $contact->id)" :message="'Hapus pesan dari ' . chr(34) . $contact->name . chr(34) . '?'" />
                                 </div>
                             </td>
                         </tr>
